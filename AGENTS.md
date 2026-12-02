@@ -1,3 +1,9 @@
+# Communia
+
+Prototipo in italiano. Le schermate stanno in `app/`, il resto in `src/`. Prima di cambiare stack o design, leggi `README.md`.
+
+Il paragrafo sotto che indica `src/app/` non vale in questo progetto: il template Expo usa `app/`.
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
