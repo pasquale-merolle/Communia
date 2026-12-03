@@ -4,8 +4,8 @@ import { Text, View } from 'react-native';
 import { useCommunity } from '@/src/data/store';
 import { asPoint, distanceKm, formatDistance, formatHours, formatScore } from '@/src/domain/format';
 import { categoryLabel, kindLabel } from '@/src/domain/labels';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
 import { Button, TextLink } from '@/src/ui/ui';
 
 export default function AnnuncioScreen() {
@@ -25,7 +25,7 @@ function Annuncio() {
   if (!notice) {
     return (
       <View>
-        <Text style={styles.h1}>Questo annuncio non c’è più</Text>
+        <Text className={classes.h1}>Questo annuncio non c’è più</Text>
         <TextLink href="/bacheca">Torna alla bacheca</TextLink>
       </View>
     );
@@ -40,25 +40,25 @@ function Annuncio() {
   return (
     <View>
       <TextLink href="/bacheca">Torna alla bacheca</TextLink>
-      <Text style={styles.meta}>
+      <Text className={classes.meta}>
         {categoryLabel[notice.category]} · {kindLabel[notice.kind]} · {notice.intent === 'offro' ? 'Offro' : 'Cerco'}
       </Text>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         {notice.title}
       </Text>
-      <Text style={styles.body}>{notice.body}</Text>
+      <Text className={classes.body}>{notice.body}</Text>
       {author ? (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>{author.name}</Text>
-          <Text style={styles.body}>{author.place}</Text>
-          <Text style={styles.body}>{distance}</Text>
-          <Text style={styles.body}>
+        <View className={classes.card}>
+          <Text className={classes.cardTitle}>{author.name}</Text>
+          <Text className={classes.body}>{author.place}</Text>
+          <Text className={classes.body}>{distance}</Text>
+          <Text className={classes.body}>
             {author.feedbackCount === 0
               ? 'Reputazione: ancora nessun feedback'
               : `Reputazione: ${formatScore(author.reputation)} su 5 · ${author.feedbackCount} feedback`}
           </Text>
-          <Text style={styles.body}>Banca del tempo: {formatHours(saldo)}</Text>
-          <Text style={styles.muted}>{author.about}</Text>
+          <Text className={classes.body}>Banca del tempo: {formatHours(saldo)}</Text>
+          <Text className={classes.muted}>{author.about}</Text>
         </View>
       ) : null}
       {author && !mine ? (
@@ -70,11 +70,11 @@ function Annuncio() {
           }}
         />
       ) : null}
-      {mine ? <Text style={styles.body}>Questo annuncio è tuo.</Text> : null}
+      {mine ? <Text className={classes.body}>Questo annuncio è tuo.</Text> : null}
       <TextLink href={author && !mine ? `/concludi?con=${author.id}&annuncio=${notice.id}` : '/concludi'}>
         Segna uno scambio concluso
       </TextLink>
-      <Text style={styles.muted}>
+      <Text className={classes.muted}>
         Un messaggio non basta. Si segna concluso solo quando il dono, lo scambio, il prestito o le ore hanno portato valore.
       </Text>
     </View>

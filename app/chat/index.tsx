@@ -3,8 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useCommunity } from '@/src/data/store';
 import { formatWhen } from '@/src/domain/format';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
 
 export default function ChatListScreen() {
   return (
@@ -31,18 +31,18 @@ function Lista() {
 
   return (
     <View>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Messaggi
       </Text>
-      <Text style={styles.lead}>La chat resta nell’app. Inviare non conta come scambio.</Text>
+      <Text className={classes.lead}>La chat resta nell’app. Inviare non conta come scambio.</Text>
       {threads.length === 0 ? (
-        <Text style={styles.body}>Non hai ancora messaggi. Si scrive a partire da un annuncio.</Text>
+        <Text className={classes.body}>Non hai ancora messaggi. Si scrive a partire da un annuncio.</Text>
       ) : null}
       {threads.map(({ thread, last, other }) => (
-        <Pressable key={thread.id} accessibilityRole="link" onPress={() => router.push(`/chat/${thread.id}`)} style={styles.card}>
-          <Text style={styles.cardTitle}>{other?.name ?? 'Qualcuno'}</Text>
-          <Text style={styles.body}>{last?.body ?? 'Nessun messaggio'}</Text>
-          {last ? <Text style={styles.muted}>{formatWhen(last.at)}</Text> : null}
+        <Pressable key={thread.id} accessibilityRole="link" onPress={() => router.push(`/chat/${thread.id}`)} className={classes.cardPress}>
+          <Text className={classes.cardTitle}>{other?.name ?? 'Qualcuno'}</Text>
+          <Text className={classes.body}>{last?.body ?? 'Nessun messaggio'}</Text>
+          {last ? <Text className={classes.muted}>{formatWhen(last.at)}</Text> : null}
         </Pressable>
       ))}
     </View>

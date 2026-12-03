@@ -5,8 +5,8 @@ import { Text, View } from 'react-native';
 import { useCommunity } from '@/src/data/store';
 import { kindLabel, kinds } from '@/src/domain/labels';
 import type { Kind } from '@/src/domain/types';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
 import { Button, ChoiceGroup, Field, Note, TextLink } from '@/src/ui/ui';
 
 export default function ConcludiScreen() {
@@ -36,10 +36,10 @@ function Concludi() {
   return (
     <View>
       <TextLink href="/bacheca">Torna alla bacheca</TextLink>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Segna lo scambio concluso
       </Text>
-      <Text style={styles.lead}>
+      <Text className={classes.lead}>
         Vale se il dono, lo scambio, il prestito o le ore hanno portato qualcosa a tutte e due le persone. Il messaggio non entra nel conto.
       </Text>
       <ChoiceGroup
@@ -75,7 +75,7 @@ function Concludi() {
         options={[1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: String(value) }))}
         onChange={(value) => setScore(Number(value))}
       />
-      <Text style={styles.muted}>Il feedback va all’altra persona. Il numero della comunità sale di uno.</Text>
+      <Text className={classes.muted}>Il feedback va all’altra persona. Il numero della comunità sale di uno.</Text>
       {error ? <Note>{error}</Note> : null}
       <Button
         label="Segna come concluso"

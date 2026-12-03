@@ -3,10 +3,10 @@ import { Text, View } from 'react-native';
 
 import { useCommunity } from '@/src/data/store';
 import { asPoint, distanceKm, formatDistance } from '@/src/domain/format';
+import { classes } from '@/src/ui/classes';
 import { CommunityMap } from '@/src/ui/CommunityMap';
 import { Shell } from '@/src/ui/Shell';
 import { askPosition } from '@/src/ui/position';
-import { styles } from '@/src/ui/theme';
 import { Button, Note, TextLink } from '@/src/ui/ui';
 
 export default function MappaScreen() {
@@ -39,14 +39,14 @@ function Mappa() {
 
   return (
     <View>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Mappa
       </Text>
-      <Text style={styles.lead}>
+      <Text className={classes.lead}>
         Ogni persona mette il punto che vuole, anche solo il paese. La distanza è in linea d’aria: in queste strade il tragitto in macchina è spesso più lungo.
       </Text>
       {placing ? (
-        <Text style={styles.body}>Tocca la mappa nel punto che vuoi mostrare. Non deve essere la porta di casa.</Text>
+        <Text className={classes.body}>Tocca la mappa nel punto che vuoi mostrare. Non deve essere la porta di casa.</Text>
       ) : null}
       <CommunityMap
         placing={placing}
@@ -73,14 +73,14 @@ function Mappa() {
         }}
       />
       {error ? <Note>{error}</Note> : null}
-      <Text style={styles.section}>Distanze</Text>
-      {me.lat == null ? <Text style={styles.body}>Metti il tuo punto per vedere le distanze.</Text> : null}
+      <Text className={classes.section}>Distanze</Text>
+      {me.lat == null ? <Text className={classes.body}>Metti il tuo punto per vedere le distanze.</Text> : null}
       {people.map((person) => {
         const origin = asPoint(me);
         const point = asPoint(person);
         const detail = person.id === me.id ? 'sei tu' : origin && point ? formatDistance(distanceKm(origin, point)) : 'punto non messo';
         return (
-          <Text key={person.id} style={styles.body}>
+          <Text key={person.id} className={classes.body}>
             {person.name} · {person.place} · {detail}
           </Text>
         );

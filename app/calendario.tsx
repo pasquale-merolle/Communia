@@ -3,8 +3,8 @@ import { Text, View } from 'react-native';
 
 import { useCommunity } from '@/src/data/store';
 import { formatWhen } from '@/src/domain/format';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
 import { Button } from '@/src/ui/ui';
 
 export default function CalendarioScreen() {
@@ -25,20 +25,20 @@ function Calendario() {
 
   return (
     <View>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Calendario
       </Text>
-      <Text style={styles.lead}>
+      <Text className={classes.lead}>
         Gli orari sono quelli di casa, ora di Roma. Un evento non è uno scambio: le ore si segnano dopo, se si è lavorato insieme.
       </Text>
       <Button label="Aggiungi un evento" onPress={() => router.push('/evento-nuovo')} />
-      <Text style={styles.section}>In arrivo</Text>
-      {upcoming.length === 0 ? <Text style={styles.body}>Nessun evento in arrivo.</Text> : null}
+      <Text className={classes.section}>In arrivo</Text>
+      {upcoming.length === 0 ? <Text className={classes.body}>Nessun evento in arrivo.</Text> : null}
       {upcoming.map((event) => (
         <EventCard key={event.id} eventId={event.id} />
       ))}
-      <Text style={styles.section}>Già passati</Text>
-      {past.length === 0 ? <Text style={styles.body}>Nessun evento passato.</Text> : null}
+      <Text className={classes.section}>Già passati</Text>
+      {past.length === 0 ? <Text className={classes.body}>Nessun evento passato.</Text> : null}
       {past.map((event) => (
         <EventCard key={event.id} eventId={event.id} />
       ))}
@@ -52,12 +52,12 @@ function EventCard({ eventId }: { eventId: string }) {
   if (!event) return null;
   const host = board.people.find((person) => person.id === event.hostId);
   return (
-    <View style={styles.card}>
-      <Text style={styles.meta}>{formatWhen(event.at)}</Text>
-      <Text style={styles.cardTitle}>{event.title}</Text>
-      <Text style={styles.body}>{event.place}</Text>
-      <Text style={styles.body}>{event.body}</Text>
-      <Text style={styles.muted}>A cura di {host?.name ?? 'qualcuno della comunità'}</Text>
+    <View className={classes.card}>
+      <Text className={classes.meta}>{formatWhen(event.at)}</Text>
+      <Text className={classes.cardTitle}>{event.title}</Text>
+      <Text className={classes.body}>{event.place}</Text>
+      <Text className={classes.body}>{event.body}</Text>
+      <Text className={classes.muted}>A cura di {host?.name ?? 'qualcuno della comunità'}</Text>
     </View>
   );
 }

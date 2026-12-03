@@ -2,7 +2,7 @@
 
 Prototipo per gli scambi non economici intorno a Ca Bortolani, Valsamoggia (BO). Una sola codebase, Expo con React Native Web: si apre nel browser e può andare su Android e iOS.
 
-Interfaccia in italiano. Design **E-Ink / Paper** ([UI Style Guide](https://www.uistyleguide.com/style/e-ink-paper)): fondo carta, contrasto alto, caratteri grandi, pochi pulsanti. Il verde bosco `#1B4332` è l’accento della comunità.
+Interfaccia in italiano. Stili con **NativeWind** (Tailwind): colonna da telefono, header, tab in basso. Palette Organic Biophilic invariata — fondo lino, verde bosco e terra. I testi sono verde scuro, il dorato resta solo su segni e pin.
 
 ## Aprire il prototipo
 

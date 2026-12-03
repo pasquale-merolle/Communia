@@ -4,8 +4,8 @@ import { Text, View } from 'react-native';
 
 import { useCommunity, type NoticeInput } from '@/src/data/store';
 import { categories, categoryLabel, intents, intentLabel, kindLabel, kinds } from '@/src/domain/labels';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
 import { Button, ChoiceGroup, Field, Note, TextLink } from '@/src/ui/ui';
 
 export default function NuovoScreen() {
@@ -31,10 +31,10 @@ function Nuovo() {
   return (
     <View>
       <TextLink href="/bacheca">Torna alla bacheca</TextLink>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Metti un annuncio
       </Text>
-      <Text style={styles.lead}>Poche cose. Si capisce già dal titolo che cosa offri o che cosa cerchi.</Text>
+      <Text className={classes.lead}>Poche cose. Si capisce già dal titolo che cosa offri o che cosa cerchi.</Text>
       <ChoiceGroup
         label="Che fai"
         value={form.intent}

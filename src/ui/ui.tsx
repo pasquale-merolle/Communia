@@ -2,25 +2,48 @@ import { Link, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { styles } from '@/src/ui/theme';
+import { classes } from '@/src/ui/classes';
+import { theme } from '@/src/ui/theme';
+
+export function PhoneFrame({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  return (
+    <View className="flex-1 bg-olive/20">
+      <View className="w-full max-w-[430px] flex-1 self-center overflow-hidden bg-linen">
+        {children}
+        {footer}
+      </View>
+    </View>
+  );
+}
 
 export function Page({ children }: { children: ReactNode }) {
   return (
-    <View style={styles.screen}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
-        <View style={styles.page}>{children}</View>
+    <PhoneFrame>
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="px-5 pb-16 pt-7"
+        keyboardShouldPersistTaps="handled"
+      >
+        {children}
       </ScrollView>
-    </View>
+    </PhoneFrame>
   );
 }
 
 export function Brand() {
   return (
     <View>
-      <Text accessibilityRole="header" style={styles.brand}>
+      <Text accessibilityRole="header" className="font-display text-3xl leading-9 text-leafInk">
         Communia
       </Text>
-      <Text style={styles.place}>Ca Bortolani · Valsamoggia</Text>
+      <View className="mb-2 flex-row items-center gap-2">
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          className="h-3.5 w-3.5 rounded-full bg-goldenrod"
+        />
+        <Text className="font-sans text-lg leading-6 text-bark">Ca Bortolani · Valsamoggia</Text>
+      </View>
     </View>
   );
 }
@@ -36,15 +59,31 @@ export function Button({
 }) {
   const primary = kind === 'primary';
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={primary ? styles.primary : styles.secondary}>
-      <Text style={primary ? styles.primaryText : styles.secondaryText}>{label}</Text>
+    <Pressable
+      accessibilityRole="button"
+      testID={primary ? 'organic-button' : 'organic-button-outline'}
+      onPress={onPress}
+      className={`group mb-3 min-h-12 self-start justify-center rounded-full px-8 py-4 active:scale-[0.98] ${
+        primary
+          ? 'bg-forest shadow-lg shadow-forest/30 hover:bg-leafText active:bg-leafText'
+          : 'border-2 border-leafText bg-transparent hover:bg-leafText active:bg-leafText'
+      }`}
+    >
+      <Text
+        testID="organic-button-label"
+        className={`font-sans text-[19px] font-bold leading-6 ${
+          primary ? 'text-white' : 'text-leafText group-hover:text-white group-active:text-white'
+        }`}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
 export function TextLink({ href, children }: { href: string; children: string }) {
   return (
-    <Link href={href as Href} style={styles.textLink}>
+    <Link href={href as Href} className={classes.textLink}>
       {children}
     </Link>
   );
@@ -59,8 +98,8 @@ export function Field({
   const [focus, setFocus] = useState(false);
   return (
     <View>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      <Text className={classes.fieldLabel}>{label}</Text>
+      {hint ? <Text className={classes.hint}>{hint}</Text> : null}
       <TextInput
         {...props}
         multiline={multiline}
@@ -72,9 +111,10 @@ export function Field({
           setFocus(false);
           props.onBlur?.(event);
         }}
-        placeholderTextColor="#5C5346"
+        placeholderTextColor={theme.bark}
         accessibilityLabel={label}
-        style={[styles.input, multiline ? { minHeight: 120, textAlignVertical: 'top' } : null, focus ? styles.inputOn : null]}
+        textAlignVertical={multiline ? 'top' : 'center'}
+        className={`${classes.input} ${multiline ? 'min-h-[120px]' : ''} ${focus ? 'border-leafInk' : ''}`}
       />
     </View>
   );
@@ -93,8 +133,8 @@ export function ChoiceGroup<T extends string>({
 }) {
   return (
     <View accessibilityRole="radiogroup">
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <View style={styles.choiceRow}>
+      <Text className={classes.fieldLabel}>{label}</Text>
+      <View className={classes.choiceRow}>
         {options.map((option) => {
           const selected = option.value === value;
           return (
@@ -103,9 +143,9 @@ export function ChoiceGroup<T extends string>({
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               onPress={() => onChange(option.value)}
-              style={[styles.choice, selected ? styles.choiceOn : null]}
+              className={`${classes.choice} ${selected ? classes.choiceOn : ''}`}
             >
-              <Text style={[styles.choiceText, selected ? styles.choiceTextOn : null]}>{option.label}</Text>
+              <Text className={`${classes.choiceText} ${selected ? classes.choiceTextOn : ''}`}>{option.label}</Text>
             </Pressable>
           );
         })}
@@ -115,5 +155,5 @@ export function ChoiceGroup<T extends string>({
 }
 
 export function Note({ children }: { children: string }) {
-  return <Text style={styles.error}>{children}</Text>;
+  return <Text className="mb-3 rounded-2xl bg-note p-3 font-sans text-lg leading-6 text-leafInk">{children}</Text>;
 }

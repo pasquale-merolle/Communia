@@ -6,9 +6,10 @@ import { useCommunity } from '@/src/data/store';
 import { asPoint, distanceKm, formatDistance } from '@/src/domain/format';
 import { categories, categoryLabel, kindLabel, kinds } from '@/src/domain/labels';
 import type { Category, Kind } from '@/src/domain/types';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
-import { Button, TextLink } from '@/src/ui/ui';
+import { theme } from '@/src/ui/theme';
+import { Button, ChoiceGroup, TextLink } from '@/src/ui/ui';
 
 export default function BachecaScreen() {
   return (
@@ -47,38 +48,38 @@ function Bacheca() {
 
   return (
     <View>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Bacheca
       </Text>
-      <Text style={styles.metric}>{notices.length}</Text>
-      <Text style={styles.metricWord}>annunci, con i filtri di adesso</Text>
-      <Text style={styles.lead}>
+      <Text className={classes.metric}>{notices.length}</Text>
+      <Text className={classes.metricWord}>annunci, con i filtri di adesso</Text>
+      <Text className={classes.lead}>
         Cibo, lavoro, competenze, passaggi, attrezzi, musica e compagnia. Ogni annuncio è un dono, uno scambio, un prestito o un’ora della banca del tempo.
       </Text>
       <TextLink href="/scambio-concluso">{`${board.exchanges.length} scambi conclusi nella comunità`}</TextLink>
       <Button label="Metti un annuncio" onPress={() => router.push('/nuovo')} />
-      <Text style={styles.fieldLabel}>Cerca</Text>
+      <Text className={classes.fieldLabel}>Cerca</Text>
       <TextInput
         value={query}
         onChangeText={setQuery}
         accessibilityLabel="Cerca annuncio, nome o paese"
         placeholder="Annuncio, nome o paese"
-        placeholderTextColor="#5C5346"
-        style={styles.input}
+        placeholderTextColor={theme.bark}
+        className={classes.input}
       />
-      <Filter
+      <ChoiceGroup
         label="Categoria"
         value={category}
         options={[{ value: 'tutti', label: 'Tutte' }, ...categories.map((item) => ({ value: item, label: categoryLabel[item] }))]}
         onChange={setCategory}
       />
-      <Filter
+      <ChoiceGroup
         label="Tipo"
         value={kind}
         options={[{ value: 'tutti', label: 'Tutti i tipi' }, ...kinds.map((item) => ({ value: item, label: kindLabel[item] }))]}
         onChange={setKind}
       />
-      {notices.length === 0 ? <Text style={styles.body}>Nessun annuncio con questi filtri.</Text> : null}
+      {notices.length === 0 ? <Text className={classes.body}>Nessun annuncio con questi filtri.</Text> : null}
       {notices.map((notice) => {
         const author = board.people.find((person) => person.id === notice.authorId);
         const mine = asPoint(me);
@@ -89,53 +90,19 @@ function Bacheca() {
             key={notice.id}
             accessibilityRole="link"
             onPress={() => router.push(`/annuncio/${notice.id}`)}
-            style={styles.card}
+            className={classes.cardPress}
           >
-            <Text style={styles.meta}>
+            <Text className={classes.meta}>
               {categoryLabel[notice.category]} · {kindLabel[notice.kind]} · {notice.intent === 'offro' ? 'Offro' : 'Cerco'}
             </Text>
-            <Text style={styles.cardTitle}>{notice.title}</Text>
-            <Text style={styles.body}>{notice.body}</Text>
-            <Text style={styles.muted}>
+            <Text className={classes.cardTitle}>{notice.title}</Text>
+            <Text className={classes.body}>{notice.body}</Text>
+            <Text className={classes.muted}>
               {author?.name ?? 'Qualcuno'} · {author?.place ?? ''} · {distance}
             </Text>
           </Pressable>
         );
       })}
-    </View>
-  );
-}
-
-function Filter<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <View accessibilityRole="radiogroup">
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <View style={styles.choiceRow}>
-        {options.map((option) => {
-          const selected = option.value === value;
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              onPress={() => onChange(option.value)}
-              style={[styles.choice, selected ? styles.choiceOn : null]}
-            >
-              <Text style={[styles.choiceText, selected ? styles.choiceTextOn : null]}>{option.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
     </View>
   );
 }

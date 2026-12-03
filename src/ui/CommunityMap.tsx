@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
+import { classes } from '@/src/ui/classes';
 import type { MapPin } from '@/src/ui/mapPins';
-import { styles } from '@/src/ui/theme';
 
 export type { MapPin };
 
@@ -14,11 +14,11 @@ export function CommunityMap({
   onPlace: (lat: number, lng: number) => void;
 }) {
   return (
-    <View style={[styles.card, { minHeight: 160 }]}>
-      <Text style={styles.body}>
+    <View className={`${classes.card} min-h-[160px]`}>
+      <Text className={classes.body}>
         La mappa interattiva si apre nel browser, con OpenStreetMap. Su questo schermo restano i nomi e le distanze.
       </Text>
-      {placing ? <Text style={styles.muted}>Per mettere il punto, apri Communia nel browser.</Text> : null}
+      {placing ? <Text className={classes.muted}>Per mettere il punto, apri Communia nel browser.</Text> : null}
     </View>
   );
 }

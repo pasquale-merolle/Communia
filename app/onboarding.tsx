@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useCommunity } from '@/src/data/store';
+import { classes } from '@/src/ui/classes';
 import { CommunityMap } from '@/src/ui/CommunityMap';
 import { askPosition } from '@/src/ui/position';
-import { styles } from '@/src/ui/theme';
 import { Brand, Button, Field, Note, Page, TextLink } from '@/src/ui/ui';
 
 export default function Onboarding() {
@@ -19,18 +19,16 @@ export default function Onboarding() {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState('');
 
-  if (!ready) return <View style={styles.screen} />;
+  if (!ready) return <View className="flex-1 bg-linen" />;
 
   if (me) {
     return (
       <Page>
         <Brand />
-        <Text accessibilityRole="header" style={styles.h1}>
+        <Text accessibilityRole="header" className={classes.h1}>
           Sei già dentro
         </Text>
-        <Text style={styles.body}>
-          Sei {me.name}. Per provare un invito, esci e riapri il link.
-        </Text>
+        <Text className={classes.body}>Sei {me.name}. Per provare un invito, esci e riapri il link.</Text>
         <Button label="Esci" onPress={exit} />
       </Page>
     );
@@ -40,10 +38,10 @@ export default function Onboarding() {
     return (
       <Page>
         <Brand />
-        <Text accessibilityRole="header" style={styles.h1}>
+        <Text accessibilityRole="header" className={classes.h1}>
           Manca l’invito
         </Text>
-        <Text style={styles.body}>Chiedi un link a una persona che è già dentro. Non c’è un’iscrizione aperta.</Text>
+        <Text className={classes.body}>Chiedi un link a una persona che è già dentro. Non c’è un’iscrizione aperta.</Text>
         <TextLink href="/">Torna all’ingresso</TextLink>
       </Page>
     );
@@ -54,10 +52,10 @@ export default function Onboarding() {
     return (
       <Page>
         <Brand />
-        <Text accessibilityRole="header" style={styles.h1}>
+        <Text accessibilityRole="header" className={classes.h1}>
           Questo invito non è valido
         </Text>
-        <Text style={styles.body}>Il codice non corrisponde a nessuno. Chiedi un link nuovo.</Text>
+        <Text className={classes.body}>Il codice non corrisponde a nessuno. Chiedi un link nuovo.</Text>
         <TextLink href="/">Torna all’ingresso</TextLink>
       </Page>
     );
@@ -66,26 +64,16 @@ export default function Onboarding() {
   return (
     <Page>
       <Brand />
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Entra con un invito
       </Text>
-      <Text style={styles.lead}>
+      <Text className={classes.lead}>
         Invito di {inviter.name}, {inviter.place}. Tre cose, poi sei dentro. Il punto sulla mappa è facoltativo e lo scegli tu.
       </Text>
       <Field label="Il tuo nome (obbligatorio)" value={name} onChangeText={setName} />
-      <Field
-        label="Dove abiti (obbligatorio)"
-        hint="Il paese o la frazione bastano."
-        value={place}
-        onChangeText={setPlace}
-      />
-      <Field
-        label="Cosa ti va di scambiare (obbligatorio)"
-        value={about}
-        onChangeText={setAbout}
-        multiline
-      />
-      {placing ? <Text style={styles.body}>Tocca la mappa nel punto che vuoi mostrare.</Text> : null}
+      <Field label="Dove abiti (obbligatorio)" hint="Il paese o la frazione bastano." value={place} onChangeText={setPlace} />
+      <Field label="Cosa ti va di scambiare (obbligatorio)" value={about} onChangeText={setAbout} multiline />
+      {placing ? <Text className={classes.body}>Tocca la mappa nel punto che vuoi mostrare.</Text> : null}
       <CommunityMap
         placing={placing}
         draft={draft}
@@ -95,7 +83,7 @@ export default function Onboarding() {
           setPlacing(false);
         }}
       />
-      {draft ? <Text style={styles.ok}>Punto messo. Puoi spostarlo di nuovo.</Text> : null}
+      {draft ? <Text className={classes.ok}>Punto messo. Puoi spostarlo di nuovo.</Text> : null}
       <Button
         label={placing ? 'Annulla il punto' : 'Metti un punto sulla mappa'}
         kind="secondary"

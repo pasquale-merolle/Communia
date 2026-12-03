@@ -2,8 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { diary } from '@/src/domain/seed';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
 import { TextLink } from '@/src/ui/ui';
 
 export default function SchedaScreen() {
@@ -15,22 +15,22 @@ export default function SchedaScreen() {
       <TextLink href="/enciclopedia">Torna all’enciclopedia</TextLink>
       {entry ? (
         <View>
-          <Text style={styles.meta}>Diario di stagione</Text>
-          <Text accessibilityRole="header" style={styles.h1}>
+          <Text className={classes.meta}>Diario di stagione</Text>
+          <Text accessibilityRole="header" className={classes.h1}>
             {entry.title}
           </Text>
           {entry.paragraphs.map((paragraph) => (
-            <Text key={paragraph} style={styles.body}>
+            <Text key={paragraph} className={classes.body}>
               {paragraph}
             </Text>
           ))}
-          <View style={styles.card}>
-            <Text style={styles.body}>Se questa scheda ti fa venire in mente uno scambio, mettilo in bacheca.</Text>
+          <View className={classes.card}>
+            <Text className={classes.body}>Se questa scheda ti fa venire in mente uno scambio, mettilo in bacheca.</Text>
             <TextLink href="/nuovo">Metti un annuncio</TextLink>
           </View>
         </View>
       ) : (
-        <Text style={styles.h1}>Questa scheda non c’è</Text>
+        <Text className={classes.h1}>Questa scheda non c’è</Text>
       )}
     </Shell>
   );

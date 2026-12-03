@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useCommunity } from '@/src/data/store';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
 import { copyText, currentOrigin } from '@/src/ui/position';
-import { styles } from '@/src/ui/theme';
 import { TextLink } from '@/src/ui/ui';
 
 export default function InvitaScreen() {
@@ -24,14 +24,14 @@ function Invita() {
 
   return (
     <View>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Invita una persona
       </Text>
-      <Text style={styles.body}>
+      <Text className={classes.body}>
         Manda questo link a chi abita da queste parti. Chi lo apre scrive nome, luogo e due righe. Non esiste un’iscrizione aperta.
       </Text>
-      <View style={styles.card}>
-        <Text selectable style={styles.body}>
+      <View className={classes.card}>
+        <Text selectable className={classes.body}>
           {link}
         </Text>
       </View>
@@ -41,15 +41,15 @@ function Invita() {
           copyText(link).then((ok) => setCopied(ok));
         }}
       />
-      {copied ? <Text style={styles.ok}>Link copiato.</Text> : null}
-      <Text style={styles.muted}>Il codice del tuo invito è {me.inviteCode}.</Text>
+      {copied ? <Text className={classes.ok}>Link copiato.</Text> : null}
+      <Text className={classes.muted}>Il codice del tuo invito è {me.inviteCode}.</Text>
     </View>
   );
 }
 
 function PressCopy({ onPress }: { onPress: () => void }) {
   return (
-    <Text accessibilityRole="link" onPress={onPress} style={styles.textLink}>
+    <Text accessibilityRole="link" onPress={onPress} className={classes.textLink}>
       Copia il link
     </Text>
   );

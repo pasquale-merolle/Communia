@@ -4,8 +4,8 @@ import { Text, View } from 'react-native';
 
 import { useCommunity } from '@/src/data/store';
 import { parseItalianDateTime } from '@/src/domain/format';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
 import { Button, Field, Note, TextLink } from '@/src/ui/ui';
 
 export default function EventoNuovoScreen() {
@@ -29,7 +29,7 @@ function Form() {
   return (
     <View>
       <TextLink href="/calendario">Torna al calendario</TextLink>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Aggiungi un evento
       </Text>
       <Field label="Nome" value={title} onChangeText={setTitle} />

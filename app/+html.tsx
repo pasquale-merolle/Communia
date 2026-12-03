@@ -10,16 +10,8 @@ export default function Root({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <title>Communia</title>
         <ScrollViewStyleReset />
-        <style dangerouslySetInnerHTML={{ __html: pageStyle }} />
       </head>
       <body>{children}</body>
     </html>
   );
 }
-
-const pageStyle = `
-body {
-  background-color: #FDFBF7;
-  color: #1A1A1A;
-}
-`;

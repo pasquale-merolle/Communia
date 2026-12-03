@@ -1,32 +1,16 @@
-import { Link, Redirect, usePathname, type Href } from 'expo-router';
+import { Redirect, usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { useCommunity } from '@/src/data/store';
-import { Page, Brand } from '@/src/ui/ui';
-import { styles } from '@/src/ui/theme';
-
-const links = [
-  { href: '/bacheca', label: 'Bacheca' },
-  { href: '/mappa', label: 'Mappa' },
-  { href: '/chat', label: 'Chat' },
-  { href: '/calendario', label: 'Calendario' },
-  { href: '/enciclopedia', label: 'Enciclopedia' },
-  { href: '/profilo', label: 'Profilo' },
-  { href: '/avvisi', label: 'Avvisi' },
-];
-
-function active(pathname: string, href: string): boolean {
-  if (href === '/bacheca') return pathname === '/bacheca' || pathname.startsWith('/annuncio') || pathname === '/nuovo';
-  if (href === '/calendario') return pathname === '/calendario' || pathname === '/evento-nuovo';
-  if (href === '/profilo') return pathname === '/profilo' || pathname === '/invita';
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
+import { AppHeader } from '@/src/ui/AppHeader';
+import { TabBar } from '@/src/ui/TabBar';
+import { PhoneFrame } from '@/src/ui/ui';
 
 export function Shell({ children }: { children: ReactNode }) {
   const { ready, me, board, remoteNote, mode } = useCommunity();
   const pathname = usePathname();
-  if (!ready) return <View style={styles.screen} />;
+  if (!ready) return <View className="flex-1 bg-linen" />;
   if (!me) return <Redirect href="/" />;
   const unread = board.alerts.filter((alert) => alert.userId === me.id && !alert.read).length;
   const banner = remoteNote
@@ -38,28 +22,12 @@ export function Shell({ children }: { children: ReactNode }) {
         : `Profilo di ${me.name}. I dati restano su questo dispositivo.`;
 
   return (
-    <Page>
-      <Brand />
-      <View style={styles.nav}>
-        {links.map((link) => {
-          const on = active(pathname, link.href);
-          const label = link.href === '/avvisi' && unread > 0 ? `Avvisi (${unread})` : link.label;
-          return (
-            <Link
-              key={link.href}
-              href={link.href as Href}
-              accessibilityState={{ selected: on }}
-              style={[styles.navLink, on ? styles.navLinkOn : null]}
-            >
-              {label}
-            </Link>
-          );
-        })}
-      </View>
-      <View style={styles.banner}>
-        <Text style={styles.bannerText}>{banner}</Text>
-      </View>
-      {children}
-    </Page>
+    <PhoneFrame footer={<TabBar pathname={pathname} />}>
+      <AppHeader unread={unread} />
+      <Text className="px-5 pb-2 font-sans text-base leading-6 text-bark">{banner}</Text>
+      <ScrollView className="flex-1" contentContainerClassName="px-5 pb-8" keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
+    </PhoneFrame>
   );
 }

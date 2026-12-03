@@ -3,7 +3,8 @@ import { Text, View } from 'react-native';
 
 import { center } from '@/src/data/config';
 import type { MapPin } from '@/src/ui/mapPins';
-import { styles, theme } from '@/src/ui/theme';
+import { classes } from '@/src/ui/classes';
+import { theme } from '@/src/ui/theme';
 
 type Leaflet = {
   map: (el: HTMLElement) => LeafletMap;
@@ -38,7 +39,7 @@ function loadLeaflet(): Promise<Leaflet> {
       css.dataset.communiaLeaflet = '1';
       document.head.appendChild(css);
       const fix = document.createElement('style');
-      fix.textContent = '.leaflet-container img{max-width:none !important;height:auto}.leaflet-container{font-family:Georgia,serif;z-index:0}';
+      fix.textContent = '.leaflet-container img{max-width:none !important;height:auto}.leaflet-container{font-family:system-ui,sans-serif;z-index:0}';
       document.head.appendChild(fix);
     }
     const script = document.createElement('script');
@@ -94,9 +95,9 @@ export function CommunityMap({
       if (pin.lat == null || pin.lng == null) continue;
       const marker = L.circleMarker([pin.lat, pin.lng], {
         radius: pin.self ? 10 : 8,
-        color: '#FFFFFF',
+        color: theme.white,
         weight: 2,
-        fillColor: pin.self ? theme.selfPin : theme.forest,
+        fillColor: pin.self ? theme.goldenrod : theme.forest,
         fillOpacity: 1,
       });
       marker.bindTooltip(escapeTooltip(`${pin.name} · ${pin.place}`));
@@ -106,7 +107,7 @@ export function CommunityMap({
     if (point) {
       L.circleMarker([point.lat, point.lng], {
         radius: 12,
-        color: theme.selfPin,
+        color: theme.goldenrod,
         weight: 2,
         fillOpacity: 0,
       }).addTo(layer);
@@ -156,16 +157,16 @@ export function CommunityMap({
   }, [people, draft, placing]);
 
   return (
-    <View style={{ marginBottom: 12 }}>
+    <View className="mb-3">
       <View
         ref={host as never}
         accessibilityLabel="Mappa OpenStreetMap della comunità"
-        style={{ height: 420, width: '100%', borderWidth: 1, borderColor: theme.ink, backgroundColor: '#E7E2D6' }}
+        className={classes.map}
       />
       {failed ? (
-        <Text style={styles.muted}>La mappa non si è caricata. I punti sono nell’elenco qui sotto.</Text>
+        <Text className={classes.muted}>La mappa non si è caricata. I punti sono nell’elenco qui sotto.</Text>
       ) : (
-        <Text style={styles.muted}>Dati mappa © OpenStreetMap</Text>
+        <Text className={classes.muted}>Dati mappa © OpenStreetMap</Text>
       )}
     </View>
   );

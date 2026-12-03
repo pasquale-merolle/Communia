@@ -3,8 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useCommunity } from '@/src/data/store';
 import { formatWhen } from '@/src/domain/format';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
 
 export default function AvvisiScreen() {
   return (
@@ -24,11 +24,11 @@ function Avvisi() {
 
   return (
     <View>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         Avvisi
       </Text>
-      <Text style={styles.lead}>Messaggi, scambi conclusi e eventi. Niente suoni e niente invii fuori dall’app.</Text>
-      {alerts.length === 0 ? <Text style={styles.body}>Nessun avviso.</Text> : null}
+      <Text className={classes.lead}>Messaggi, scambi conclusi e eventi. Niente suoni e niente invii fuori dall’app.</Text>
+      {alerts.length === 0 ? <Text className={classes.body}>Nessun avviso.</Text> : null}
       {alerts.map((alert) => (
         <Pressable
           key={alert.id}
@@ -37,11 +37,11 @@ function Avvisi() {
             markAlert(alert.id);
             if (alert.href) router.push(alert.href as Href);
           }}
-          style={styles.card}
+          className={classes.cardPress}
         >
-          <Text style={styles.meta}>{alert.read ? 'Letto' : 'Nuovo'}</Text>
-          <Text style={[styles.body, alert.read ? null : { fontWeight: '700' }]}>{alert.body}</Text>
-          <Text style={styles.muted}>{formatWhen(alert.at)}</Text>
+          <Text className={classes.meta}>{alert.read ? 'Letto' : 'Nuovo'}</Text>
+          <Text className={`${classes.body} ${alert.read ? '' : 'font-bold'}`}>{alert.body}</Text>
+          <Text className={classes.muted}>{formatWhen(alert.at)}</Text>
         </Pressable>
       ))}
     </View>

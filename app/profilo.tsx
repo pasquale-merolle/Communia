@@ -5,8 +5,8 @@ import { dataMode } from '@/src/data/config';
 import { useCommunity } from '@/src/data/store';
 import { formatHours, formatHoursPair, formatScore, formatWhen } from '@/src/domain/format';
 import { kindLabel } from '@/src/domain/labels';
+import { classes } from '@/src/ui/classes';
 import { Shell } from '@/src/ui/Shell';
-import { styles } from '@/src/ui/theme';
 import { Button, Field, Note, TextLink } from '@/src/ui/ui';
 
 export default function ProfiloScreen() {
@@ -37,41 +37,42 @@ function Profilo() {
 
   return (
     <View>
-      <Text accessibilityRole="header" style={styles.h1}>
+      <Text accessibilityRole="header" className={classes.h1}>
         {me.name}
       </Text>
-      <Text style={styles.lead}>
+      <Text className={classes.lead}>
         In comunità dal {formatWhen(me.joined, false)}. {me.place}.
       </Text>
-      <View style={styles.row}>
-        <View style={styles.stat}>
-          <Text style={styles.meta}>Reputazione</Text>
-          <Text style={styles.statNumber}>{me.feedbackCount === 0 ? '—' : `${formatScore(me.reputation)} su 5`}</Text>
-          <Text style={styles.muted}>
+      <View className={classes.row}>
+        <View className={classes.stat}>
+          <Text className={classes.meta}>Reputazione</Text>
+          <Text className={classes.statNumber}>{me.feedbackCount === 0 ? '—' : `${formatScore(me.reputation)} su 5`}</Text>
+          <Text className={classes.muted}>
             {me.feedbackCount === 0 ? 'Ancora nessun feedback' : `${me.feedbackCount} feedback`}
           </Text>
         </View>
-        <View style={styles.stat}>
-          <Text style={styles.meta}>Banca del tempo</Text>
-          <Text style={styles.statNumber}>{formatHours(saldo)}</Text>
-          <Text style={styles.muted}>{formatHoursPair(me.hoursGiven, me.hoursReceived)}</Text>
+        <View className={classes.statEarth}>
+          <Text className={classes.meta}>Banca del tempo</Text>
+          <Text className={classes.statNumber}>{formatHours(saldo)}</Text>
+          <Text className={classes.muted}>{formatHoursPair(me.hoursGiven, me.hoursReceived)}</Text>
         </View>
       </View>
-      <Text style={styles.body}>
+      <Text className={classes.body}>
         Il saldo sale quando dai ore e scende quando ne ricevi. Non è un debito in denaro. Un saldo negativo vuol dire che la comunità ti ha dato una mano.
       </Text>
       <TextLink href="/invita">Invita una persona</TextLink>
-      <Text style={styles.section}>Il tuo punto</Text>
-      <Text style={styles.body}>
+      <TextLink href="/enciclopedia">Enciclopedia</TextLink>
+      <Text className={classes.section}>Il tuo punto</Text>
+      <Text className={classes.body}>
         {me.lat == null ? 'Non hai ancora messo un punto.' : 'Il punto c’è. Puoi spostarlo quando vuoi: non deve essere la porta di casa.'}
       </Text>
       <TextLink href="/mappa">Scegli il punto sulla mappa</TextLink>
       {me.lat != null ? <Button label="Togli il punto" kind="secondary" onPress={() => setMyPoint(null)} /> : null}
-      <Text style={styles.section}>Cosa racconti</Text>
+      <Text className={classes.section}>Cosa racconti</Text>
       <Field label="Dove abiti" value={place} onChangeText={setPlace} />
       <Field label="Due righe" value={about} onChangeText={setAbout} multiline />
       {error ? <Note>{error}</Note> : null}
-      {message ? <Text style={styles.ok}>{message}</Text> : null}
+      {message ? <Text className={classes.ok}>{message}</Text> : null}
       <Button
         label="Salva il profilo"
         onPress={() => {
@@ -85,29 +86,29 @@ function Profilo() {
           setMessage('Profilo salvato.');
         }}
       />
-      <Text style={styles.section}>Scambi a cui hai preso parte</Text>
-      {mine.length === 0 ? <Text style={styles.body}>Ancora nessuno. Un messaggio non entra in questo elenco.</Text> : null}
+      <Text className={classes.section}>Scambi a cui hai preso parte</Text>
+      {mine.length === 0 ? <Text className={classes.body}>Ancora nessuno. Un messaggio non entra in questo elenco.</Text> : null}
       {mine.map((exchange) => {
         const otherId = exchange.participantIds.find((id) => id !== me.id);
         const other = board.people.find((person) => person.id === otherId);
         return (
-          <Text key={exchange.id} style={styles.body}>
+          <Text key={exchange.id} className={classes.body}>
             {formatWhen(exchange.at, false)} · {kindLabel[exchange.kind]} · con {other?.name ?? 'qualcuno'} · {exchange.summary}
           </Text>
         );
       })}
-      <Text style={styles.section}>Prototipo</Text>
-      <Text style={styles.body}>
+      <Text className={classes.section}>Prototipo</Text>
+      <Text className={classes.body}>
         {dataMode === 'supabase'
           ? 'Sorgente dati: Supabase.'
           : 'Sorgente dati: questo dispositivo. Supabase si collega con le chiavi del progetto, senza cambiare le schermate.'}
       </Text>
-      <Text style={styles.body}>Per provare la chat dall’altra parte, entra con un altro profilo di esempio.</Text>
+      <Text className={classes.body}>Per provare la chat dall’altra parte, entra con un altro profilo di esempio.</Text>
       {board.people
         .filter((person) => person.example && person.id !== me.id)
         .map((person) => (
           <Pressable key={person.id} accessibilityRole="button" onPress={() => enterAs(person.id)}>
-            <Text style={styles.textLink}>Entra come {person.name}</Text>
+            <Text className={classes.textLink}>Entra come {person.name}</Text>
           </Pressable>
         ))}
       <Button label="Esci" kind="secondary" onPress={exit} />
