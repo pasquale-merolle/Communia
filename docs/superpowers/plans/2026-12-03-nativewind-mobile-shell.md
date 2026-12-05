@@ -1,6 +1,8 @@
 # NativeWind Mobile Shell Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (or subagent-driven-development) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Non è il contratto di ciò che si vede.** Il chrome di questo piano (colonna da 430px, cinque tab, campanella, enciclopedia dal profilo) è superato. Valgono `docs/superpowers/specs/2026-12-03-visual-system-design.md` e `docs/superpowers/specs/2026-12-04-navigazione-menu-design.md`. Qui resta il resoconto di come è entrato NativeWind 4.
+
+> **For agentic workers:** questo piano non va rieseguito. La spec che citava (`2026-12-03-nativewind-mobile-shell-design.md`) è stata tolta.
 
 **Goal:** Communia usa NativeWind 4 e un chrome da telefono (header, colonna, tab), con la palette Organic Biophilic e gli stessi flussi.
 
@@ -8,7 +10,7 @@
 
 **Tech Stack:** Expo SDK 58, NativeWind 4.2.7, Tailwind CSS ^3.4.17, Expo Router, React Native Web.
 
-**Spec:** `docs/superpowers/specs/2026-12-03-nativewind-mobile-shell-design.md`
+**Spec originale:** tolta. Il contratto visivo è in `docs/superpowers/specs/README.md`.
 
 ## Global Constraints
 

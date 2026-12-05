@@ -1,0 +1,32 @@
+---
+name: communia-devops
+description: Use when changing how Communia is built or deployed, including EAS, GitHub Actions, Fly.io, Docker, or secrets.
+---
+
+# DevOps di Communia
+
+Due deploy: EAS Hosting per `apps/mobile`, Fly.io per `apps/api`.
+
+## Leggi prima
+
+`.agents/skills/expo-overview/SKILL.md`, poi la skill del obiettivo:
+
+- `.agents/skills/eas-workflows/SKILL.md`
+- `.agents/skills/eas-update/SKILL.md`
+- `.agents/skills/eas-hosting/SKILL.md`
+- `.agents/skills/eas-app-stores/SKILL.md`
+
+Il contratto di stack è `docs/superpowers/specs/2026-12-03-agent-architecture-design.md`.
+
+## Bersaglio, non lo stato di oggi
+
+- Client: EAS Build, EAS Update, EAS Hosting. Pipeline filtrata su `apps/mobile/**`.
+- API: Dockerfile, GitHub Actions filtrata su `apps/api/**`, Fly.io in `fra` o `ams`.
+- Segreti in GitHub e in EAS. Mai nel repository, mai in un `.env` committato.
+
+## Non fare
+
+- Non aggiungere dipendenze di prodotto.
+- Non modificare schermate, store, dominio o schema per "sbloccare" un deploy.
+- Non creare `ios/` né `android/`. Il nativo si configura in `app.json` e nei config plugin.
+- Non partire se manca un esito QA che chiude il compito, salvo un incarico che è soltanto pipeline. In quel caso dillo all'orchestratore.

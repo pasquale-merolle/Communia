@@ -1,0 +1,34 @@
+name: API
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: api-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @communia/domain test
+      - run: pnpm --filter @communia/api test
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      - name: Deploy Fly produzione
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: flyctl deploy --config apps/api/fly.toml --dockerfile Dockerfile.api --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

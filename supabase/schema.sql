@@ -1,6 +1,4 @@
--- Communia, schema minimo per il piano gratuito di Supabase.
--- Senza queste tabelle l'app resta sui dati di esempio, in locale.
--- Prima di metterci persone vere, le policy anonime vanno chiuse.
+-- Communia v1. L'API usa DATABASE_URL. Le policy anonime sono chiuse.
 
 create table if not exists people (
   id text primary key,
@@ -14,9 +12,12 @@ create table if not exists people (
   hours_given double precision not null default 0,
   hours_received double precision not null default 0,
   joined text not null,
-  invite_code text not null unique,
-  example boolean not null default false
+  photo text not null default '',
+  intro_seen boolean not null default false
 );
+
+alter table people add column if not exists photo text not null default '';
+alter table people add column if not exists intro_seen boolean not null default false;
 
 create table if not exists notices (
   id text primary key,
@@ -71,6 +72,45 @@ create table if not exists alerts (
   href text not null default ''
 );
 
+create table if not exists encyclopedia (
+  id text primary key,
+  month integer not null,
+  title text not null,
+  paragraphs text[] not null
+);
+
+create table if not exists invites (
+  id text primary key,
+  code text not null unique,
+  inviter_id text,
+  used_at text,
+  created_at text not null
+);
+
+create table if not exists sessions (
+  id text primary key,
+  person_id text not null,
+  token_hash text not null unique,
+  expires_at text not null,
+  created_at text not null
+);
+
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_name = 'people' and column_name = 'invite_code'
+  ) then
+    alter table people drop column invite_code;
+  end if;
+  if exists (
+    select 1 from information_schema.columns
+    where table_name = 'people' and column_name = 'example'
+  ) then
+    alter table people drop column example;
+  end if;
+end $$;
+
 alter table people enable row level security;
 alter table notices enable row level security;
 alter table threads enable row level security;
@@ -78,31 +118,19 @@ alter table messages enable row level security;
 alter table events enable row level security;
 alter table exchanges enable row level security;
 alter table alerts enable row level security;
+alter table encyclopedia enable row level security;
+alter table invites enable row level security;
+alter table sessions enable row level security;
 
 do $$
 declare
   tabella text;
 begin
-  foreach tabella in array array['people', 'notices', 'threads', 'messages', 'events', 'exchanges', 'alerts']
+  foreach tabella in array array[
+    'people', 'notices', 'threads', 'messages', 'events', 'exchanges',
+    'alerts', 'encyclopedia', 'invites', 'sessions'
+  ]
   loop
     execute format('drop policy if exists communia_prototipo on %I', tabella);
-    execute format(
-      'create policy communia_prototipo on %I for all using (true) with check (true)',
-      tabella
-    );
-  end loop;
-end $$;
-
-do $$
-declare
-  tabella text;
-begin
-  foreach tabella in array array['messages', 'notices', 'exchanges', 'events', 'alerts', 'people']
-  loop
-    begin
-      execute format('alter publication supabase_realtime add table %I', tabella);
-    exception
-      when duplicate_object then null;
-    end;
   end loop;
 end $$;

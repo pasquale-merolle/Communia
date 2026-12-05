@@ -1,34 +1,38 @@
 # Communia
 
-Prototipo per gli scambi non economici intorno a Ca Bortolani, Valsamoggia (BO). Una sola codebase, Expo con React Native Web: si apre nel browser e può andare su Android e iOS.
+Scambi non economici intorno a Ca Bortolani, Valsamoggia (BO). Un repository, due app: client Expo (`apps/mobile`) e API Hono (`apps/api`). Postgres sta su Supabase. Interfaccia in italiano, stile **Carta e collina**.
 
-Interfaccia in italiano. Stili con **NativeWind** (Tailwind): colonna da telefono, header, tab in basso. Palette Organic Biophilic invariata — fondo lino, verde bosco e terra. I testi sono verde scuro, il dorato resta solo su segni e pin.
-
-## Aprire il prototipo
-
-Dalla cartella del progetto:
+## Sviluppo
 
 ```bash
 cd ~/Developer/Communia
-npm run web
+pnpm install
+pnpm dev:api      # http://localhost:8787
+pnpm dev:mobile   # http://localhost:8081
 ```
 
-Poi apri [http://localhost:8081](http://localhost:8081).
+Senza `EXPO_PUBLIC_API_URL` il client usa il seme su questo dispositivo. Codice fittizio: `marta-ca-bortolani`.
 
-Sulla porta si entra con **Apri il profilo di prova** (Marta Ferri). I vicini veri entrano solo con un invito.
+Con l’API, copia `.env.example` in `apps/api/.env` e in `apps/mobile/.env`. Applica `supabase/schema.sql` sul progetto Supabase. Poi minta il primo invito:
 
-## Dati
+```bash
+curl -X POST http://localhost:8787/v1/invites/bootstrap \
+  -H 'Content-Type: application/json' \
+  -d '{"secret":"IL_TUO_SEGRETO"}'
+```
 
-Senza chiavi, tutto resta su questo dispositivo, nel browser (`localStorage`, chiave `communia-v1`). Dal profilo si può ripristinare l’esempio.
+Apri il `webUrl` o scrivi il codice sulla porta. Non si entra come Marta.
 
-Per usare Supabase, copia `.env.example` in `.env` e metti:
+## Test
 
-- `EXPO_PUBLIC_SUPABASE_URL`
-- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+```bash
+pnpm test                 # unit + integration, coverage ≥ 90% sul taglio
+pnpm test:e2e             # Playwright sul web locale
+```
 
-Poi esegui `supabase/schema.sql` nel progetto. L’interruttore è `src/data/config.ts`: se manca una delle due chiavi, l’app non chiama Supabase. L’ingresso resta su invito. Le policy del file SQL sono aperte, da chiudere prima di metterci persone vere.
+## Pubblicazione
 
-La mappa usa OpenStreetMap, senza API a pagamento. Il punto lo sceglie la persona. Se la rete non carica le tessere, restano i nomi e le distanze.
+Guida: [`docs/deploy.md`](docs/deploy.md). Un push su `main` prova e pubblica API (Fly.io) e client (EAS Hosting). Prima servono i secret e il setup una tantum descritti lì.
 
 ## Licenza
 

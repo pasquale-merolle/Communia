@@ -1,20 +1,18 @@
 # Architettura
 
-Communia è un prototipo in un solo progetto Expo. Non c'è un server nostro.
+Communia è un repository con due deploy: il client Expo e l’API Hono. Non c’è un server dentro l’app Expo. Il client, a regime, parla solo con l’API (`EXPO_PUBLIC_API_URL`). Senza quell’URL resta il seme sul dispositivo.
 
 ## Layer
 
-- **Dominio** (`src/domain`): tipi, etichette, date, distanze, diario e dati di esempio. Nessuna rete e nessuno schermo.
-- **Applicazione** (`src/data/store.tsx`): casi d'uso. Entrare, invitare, pubblicare, scrivere, segnare uno scambio concluso, aggiornare reputazione e ore.
-- **Infrastruttura** (`src/data/config.ts`, `src/data/remote.ts`): sceglie i dati locali oppure Supabase. Il dominio non importa questa cartella.
-- **Presentazione** (`app/`, `src/ui`): schermate Expo Router e componenti NativeWind. `theme.ts` tiene i colori esadecimali per mappa e pin. Le schermate chiamano il contesto, non Supabase.
+- **Dominio** (`packages/domain`): tipi, contratto HTTP, validazione, testi invito, seme. Nessuna rete e nessuno schermo.
+- **API** (`apps/api`): Hono, Drizzle, Postgres su Supabase. Token Bearer opaco, inviti una tantum, snapshot bacheca.
+- **Client applicazione** (`apps/mobile/src/data`): store, `fetch` + Bearer, token in Secure Store sul nativo e in `localStorage` sul web.
+- **Presentazione** (`apps/mobile/app`, `apps/mobile/src/ui`): Expo Router, NativeWind, pezzi Carta e collina.
 
 ## Flusso
 
-La porta (`app/index.tsx`) non ha navigazione. Con un profilo, le altre schermate passano da `Shell` (header, tab Bacheca / Mappa / Chat / Calendario / Profilo). Uno scambio conta solo quando qualcuno lo segna concluso: un messaggio crea un avviso, non un numero in più.
-
-La posizione è un punto scelto dalla persona. La distanza mostrata è in linea d'aria.
+La porta e l’onboarding usano `GuestTemplate`. Si entra con un invito emesso (bootstrap operatore o membro). Chi è appena dentro e non ha `introSeen` va a `/introduzione` (telaio proprio). Poi `AppTemplate` (hero, quattro sezioni, menu). La verità in rete è l’API; se la rete cade restano i dati già a schermo e il banner di v1.
 
 ## Aggiungere una funzione
 
-Una schermata nuova va in `app/`, con i testi in italiano. Se cambia una regola (che cosa conta come scambio, come si calcola un'ora), la regola sta in `src/data/store.tsx` o in `src/domain`, non nel componente. Se cambia un flusso visibile, si aggiorna questo file.
+Spec visiva prima, se cambia ciò che si vede. Poi `packages/domain` se cambia una regola condivisa, `apps/api` per gli endpoint, `apps/mobile` per schermate e client. Pipeline distinte: `apps/mobile/**` → EAS, `apps/api/**` → Fly.

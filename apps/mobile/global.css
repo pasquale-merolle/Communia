@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --css-interop-darkMode: class dark;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role='button']:focus-visible,
+[role='link']:focus-visible,
+[role='radio']:focus-visible,
+[role='textbox']:focus-visible {
+  outline: 3px solid #12351f;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  [role='button'],
+  [role='radio'],
+  [role='link'] {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a,
+  button,
+  [role='button'],
+  [role='radio'],
+  [role='link'] {
+    transition: none;
+  }
+}

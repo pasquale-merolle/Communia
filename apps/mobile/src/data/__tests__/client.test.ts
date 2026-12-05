@@ -1,0 +1,101 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../config', () => ({
+  apiUrl: 'https://api.example',
+  dataMode: 'api',
+}));
+
+vi.mock('../token', () => ({
+  readToken: vi.fn(async () => 'tok'),
+  clearToken: vi.fn(async () => undefined),
+  writeToken: vi.fn(async () => undefined),
+}));
+
+import { api, ApiError } from '../client';
+import { clearToken } from '../token';
+
+describe('client HTTP', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith('/v1/health')) {
+          return new Response(JSON.stringify({ ok: true }), { status: 200 });
+        }
+        if (String(url).includes('/v1/invites/')) {
+          return new Response(JSON.stringify({ valid: true, inviterName: 'Pa' }), { status: 200 });
+        }
+        if (String(url).endsWith('/v1/session') && init?.method === 'POST') {
+          return new Response(JSON.stringify({ token: 'n', me: { id: '1', name: 'A', introSeen: false } }), {
+            status: 201,
+          });
+        }
+        if (String(url).endsWith('/v1/session') && init?.method === 'DELETE') {
+          return new Response(null, { status: 204 });
+        }
+        if (String(url).endsWith('/v1/session')) {
+          return new Response(JSON.stringify({ me: { id: '1' } }), { status: 200 });
+        }
+        if (String(url).endsWith('/v1/people/me')) {
+          return new Response(JSON.stringify({ id: '1', introSeen: true }), { status: 200 });
+        }
+        if (String(url).endsWith('/v1/board')) {
+          return new Response(
+            JSON.stringify({
+              people: [],
+              notices: [],
+              threads: [],
+              messages: [],
+              events: [],
+              exchanges: [],
+              alerts: [],
+              encyclopedia: [],
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ error: { code: 'not_found', message: 'x' } }), { status: 404 });
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('chiama le rotte del taglio', async () => {
+    await expect(api.health()).resolves.toEqual({ ok: true });
+    await expect(api.previewInvite('ab')).resolves.toEqual({ valid: true, inviterName: 'Pa' });
+    await expect(
+      api.createSession({ inviteCode: 'ab', name: 'A', place: 'B', about: 'cc', lat: null, lng: null }),
+    ).resolves.toMatchObject({ token: 'n' });
+    await expect(api.getSession()).resolves.toMatchObject({ me: { id: '1' } });
+    await expect(api.patchMe({ introSeen: true })).resolves.toMatchObject({ introSeen: true });
+    await expect(api.getBoard()).resolves.toMatchObject({ notices: [] });
+    await expect(api.deleteSession()).resolves.toBeUndefined();
+  });
+
+  it('parse di errore non JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 500 })));
+    await expect(api.getBoard()).rejects.toMatchObject({ code: 'unavailable' });
+  });
+
+  it('rete assente', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('offline');
+      }),
+    );
+    await expect(api.health()).rejects.toMatchObject({ code: 'unavailable' });
+  });
+
+  it('401 cancella il token', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ error: { code: 'unauthenticated', message: 'Nessuno è entrato.' } }), { status: 401 })),
+    );
+    await expect(api.getSession()).rejects.toBeInstanceOf(ApiError);
+    expect(clearToken).toHaveBeenCalled();
+  });
+});
