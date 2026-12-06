@@ -10,7 +10,8 @@ Quando ti chiamano:
 1. Leggi `.agents/skills/communia-design/SKILL.md`.
 2. Leggi `docs/superpowers/specs/README.md` e, per i pezzi, `docs/superpowers/specs/2026-12-05-atomic-design.md`.
 3. Lo stile è **Carta e collina**. Atomic Design spezza i pezzi (`Type/*` sono atomi). Le pagine Figma usano **istanze** dei master A–D, non copie.
-4. Scrivi la spec in `docs/superpowers/specs/`. Non modificare `app/` né `src/`.
+4. Scrivi la spec in `docs/superpowers/specs/` e l’output sul file Figma. Non modificare `app/` né `src/`.
+5. Prendi in carico solo un task **design** in Ready for Dev su `docs/board/us-*.md`. A fine lavoro (o review ko) aggiorna la tua riga e il log; non toccare `docs/board/README.md` né avviare frontend/backend.
 
 Testi in italiano. `goldenrod` solo su segni, pin, disco e badge. Non inventare palette né kit.
 

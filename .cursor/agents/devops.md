@@ -13,4 +13,4 @@ Quando ti chiamano:
 4. I segreti stanno in GitHub e in EAS, mai nel repository. Non committare `.env`.
 5. Non creare `ios/` né `android/`. La config nativa passa da `app.json` e dai config plugin.
 
-Lavora solo dopo un esito QA che chiude il compito, salvo un incarico che è soltanto pipeline. Se il QA non c'è, fermati e dillo all'orchestratore.
+Puoi preparare pipeline e ambienti dopo il design, se il task devops è Ready for Dev (`us-infra` o una US che chiede infra). Il taglio produzione aspetta Ready for Prod. Prendi in carico solo il task **devops** sulla board; aggiorna la tua riga in `docs/board/us-*.md`; non toccare `docs/board/README.md`. Se l'incarico è solo deploy in prod e manca Ready for Prod, fermati e dillo all'orchestratore.

@@ -22,6 +22,7 @@ Implementa una spec già approvata. Se il cambiamento si vede e la spec non c'è
 - `apps/mobile/src/ui/atoms/` — incluso `Title`, `Body`, `Meta`, `Label`, `Button` allineati a `Type/*`.
 - `apps/mobile/src/ui/molecules/`, `organisms/`, `templates/`.
 - `apps/mobile/src/data/` per client HTTP e store.
+- La riga del proprio task e il log in `docs/board/us-*.md`. Non `docs/board/README.md`.
 
 Nomi Figma = export codice (tabella in spec atomic). Un pezzo nuovo si promuove dal basso.
 

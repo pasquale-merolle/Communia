@@ -15,8 +15,9 @@ La spec in `docs/superpowers/specs/`. Elenca i casi che copri: percorso principa
 
 - I test del comportamento toccato.
 - L'esito in `docs/superpowers/specs/<stessa-data>-<topic>-qa.md`: casi, comandi, esito, scostamenti dalla spec.
+- La riga del proprio task e il log in `docs/board/us-*.md`. Non `docs/board/README.md`.
 
-Non modificare codice di prodotto. Se un test è sbagliato, correggi il test. Se il prodotto non rispetta la spec, restituisci il fallimento all'orchestratore.
+Non modificare codice di prodotto. Se un test è sbagliato, correggi il test. Se il prodotto non rispetta la spec, restituisci il fallimento all'orchestratore: stesso task di implementazione in In Progress, una riga di log, niente task bug nuovo.
 
 ## Comandi
 

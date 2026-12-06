@@ -29,4 +29,5 @@ Il contratto di stack è `docs/superpowers/specs/2026-12-03-agent-architecture-d
 - Non aggiungere dipendenze di prodotto.
 - Non modificare schermate, store, dominio o schema per "sbloccare" un deploy.
 - Non creare `ios/` né `android/`. Il nativo si configura in `app.json` e nei config plugin.
-- Non partire se manca un esito QA che chiude il compito, salvo un incarico che è soltanto pipeline. In quel caso dillo all'orchestratore.
+- Non partire per un taglio produzione se la US non è Ready for Prod. Preparare pipeline e ambienti è lecito con un task devops Ready for Dev.
+- Aggiorna la riga devops e il log in `docs/board/us-*.md`. Non `docs/board/README.md`.

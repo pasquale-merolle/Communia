@@ -26,6 +26,8 @@ File Figma: [Communia — sistema visivo (Copy)](https://www.figma.com/design/MA
 
 Non è una schermata: **architettura degli agenti** — [`2026-12-03-agent-architecture-design.md`](2026-12-03-agent-architecture-design.md).
 
+**Tracciamento** (US, task, stati, board): [`2026-12-06-work-tracking.md`](2026-12-06-work-tracking.md). Situazione: [`docs/board/README.md`](../../board/README.md).
+
 **Pubblicare** (Fly + EAS, push su `main`): [`docs/deploy.md`](../../deploy.md).
 
 ## Tolte

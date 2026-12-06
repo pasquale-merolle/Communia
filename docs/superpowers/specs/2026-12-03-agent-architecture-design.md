@@ -62,6 +62,8 @@ API in TypeScript con Hono e Drizzle. NestJS è un telaio da più moduli di quan
 
 La persona parla solo con l’orchestratore. L’orchestratore delega e non svolge il lavoro del ruolo, salvo una domanda che non modifica file.
 
+Tracciamento (US, task, stati, report): [`2026-12-06-work-tracking.md`](2026-12-06-work-tracking.md). Stato vivo in `docs/board/`.
+
 Ordine per una funzione nuova:
 
 1. Se cambia ciò che si vede, il design scrive una spec e la persona la approva.

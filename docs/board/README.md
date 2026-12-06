@@ -1,0 +1,265 @@
+# Situazione di sviluppo
+
+Generato dagli agenti. **Non modificare questo file a mano.** I task si aggiornano nei file `us-*.md`. Contratto: [`2026-12-06-work-tracking.md`](../superpowers/specs/2026-12-06-work-tracking.md).
+
+Aggiornato: 6 dicembre 2026.
+
+**✅** = Done. **❌** = Won't Do. Gli altri stati restano senza icona.
+
+Le colonne Ready for Test → Released delle US di prodotto aspettano il QA remoto di `us-infra` (il devops di infra è già Ready for Test).
+
+---
+
+## Fondazioni
+
+### ✅ Libreria componenti — Done
+
+File: [`us-libreria.md`](us-libreria.md)
+
+Pezzi Figma `A · Atomi` … `D · Template` con lo stesso nome in `src/ui/`. Le schermate si compongono da istanze.
+
+**Criteri di accettazione**
+
+- Inventario atomic e master A–D nel file Figma
+- Cartelle atoms / molecules / organisms / templates allineate
+- `Type/*` atomi; Inter in UI; PT Serif solo wordmark
+- Pagine su istanze, non copie staccate
+
+**Task**
+
+- ✅ **design** — Done — Master A–D e spec atomic. *Criteri:* spec `2026-12-05-atomic-design.md`; `Type/*` come atomi.
+- ✅ **frontend** — Done — Pezzi NativeWind in `src/ui/`. *Criteri:* nomi = tabella atomic; niente atomi in `app/`.
+- ❌ **backend** — Won't Do — Nessun HTTP per i pezzi UI.
+- ✅ **qa** — Done — Lint, typecheck, esito QA. *Criteri:* scostamenti espliciti (foto profilo differita).
+- ❌ **devops** — Won't Do — Nessun cambio pipeline.
+
+### Infrastruttura — Ready for Dev
+
+File: [`us-infra.md`](us-infra.md)
+
+Due deploy (EAS + Fly), secret fuori dal repo. Sblocca le colonne di rilascio delle altre US.
+
+**Criteri di accettazione**
+
+- Pipeline su `main` per mobile e API
+- Secret solo in GitHub / EAS / Fly
+- Ambiente test raggiungibile dopo secret e schema
+- QA remoto del taglio eseguito almeno una volta
+
+**Task**
+
+- ❌ **design** — Won't Do — Nessun Figma.
+- ❌ **frontend** — Won't Do — Nessuna schermata.
+- **backend** — In Review — API e schema nel repo. *Criteri:* `apps/api/` e `supabase/schema.sql`; test locali del taglio.
+- **qa** — Ready for Dev — Prove su Fly e EAS. *Criteri:* health API, client parla con API, file `*-qa.md`.
+- **devops** — Ready for Test — `docs/deploy.md` e workflow. *Criteri:* istruzioni secret; live lo chiude il QA.
+
+### ✅ Chrome — Done
+
+File: [`us-chrome.md`](us-chrome.md)
+
+Tab, sidebar, hero, disco menu, riga Scambi: una volta, non in ogni pagina.
+
+**Criteri di accettazione**
+
+- Quattro sezioni in tab/sidebar
+- `lg` 1024: tab sotto, sidebar da 1024
+- Disco e azioni foto come da spec navigazione
+- Un marchio per schermata; `goldenrod` solo segni/pin/disco/badge
+
+**Task**
+
+- ✅ **design** — Done — Spec navigazione e telai chrome. *Criteri:* tab, sidebar, hero, disco, riga Scambi.
+- ✅ **frontend** — Done — Chrome nei template. *Criteri:* pezzi atomic; breakpoint 1024.
+- ❌ **backend** — Won't Do — Nessun endpoint solo per il telaio.
+- ✅ **qa** — Done — Passata atomic sul chrome.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline.
+
+---
+
+## Pagine Figma
+
+### Pagine · 01 Ingresso — Ready for Dev
+
+`/`, `/onboarding` · [`us-01-ingresso.md`](us-01-ingresso.md)
+
+Entrata su invito: porta, codice, onboarding. Nessuna iscrizione aperta né profilo di prova.
+
+**Criteri di accettazione**
+
+- Coppia mobile/desktop; porta senza codice e codice errato
+- Niente bottone profilo di prova
+- `GuestTemplate`; hero FullBleed
+
+**Task**
+
+- ✅ **design** — Done — Telai porta/onboarding e stati codice.
+- **frontend** — In Review — `app/index.tsx`, `app/onboarding.tsx`. *Criteri:* `GuestTemplate`; frase del file; stati codice.
+- **backend** — In Review — Sessione e inviti. *Criteri:* session, invites, POST session.
+- **qa** — Ready for Dev — E2E porta; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+### Pagine · 02 Bacheca — Ready for Dev
+
+`/bacheca`, `/annuncio/[id]`, `/nuovo` · [`us-02-bacheca.md`](us-02-bacheca.md)
+
+Feed, dettaglio e nuovo avviso su `AppTemplate`.
+
+**Criteri di accettazione**
+
+- Coppia mobile/desktop; bacheca vuota
+- `NoticeCard` con `Illu/Orto`; tab Bacheca
+
+**Task**
+
+- ✅ **design** — Done — Telai bacheca, dettaglio, nuovo, vuoto.
+- **frontend** — In Review — Tre rotte, pezzi atomic. *Criteri:* `AppTemplate`; vuoto.
+- **backend** — In Review — Board e notices. *Criteri:* `GET /v1/board`.
+- **qa** — Ready for Dev — Principale, vuoto, rete; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+### Pagine · 03 Mappa — Ready for Dev
+
+`/mappa` · [`us-03-mappa.md`](us-03-mappa.md)
+
+Mappa dei vicini, pin `goldenrod`, tab Mappa.
+
+**Criteri di accettazione**
+
+- Coppia mobile/desktop; pin piccoli; posizione aggiornabile
+
+**Task**
+
+- ✅ **design** — Done — Telai mappa.
+- **frontend** — In Review — `app/mappa.tsx`. *Criteri:* pin `goldenrod`; tab Mappa.
+- **backend** — In Review — `PATCH /v1/people/me`.
+- **qa** — Ready for Dev — Mappa, pin, rete; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+### Pagine · 04 Calendario — Ready for Dev
+
+`/calendario`, `/evento-nuovo` · [`us-04-calendario.md`](us-04-calendario.md)
+
+Calendario della comunità e nuovo evento.
+
+**Criteri di accettazione**
+
+- Coppia mobile/desktop; tab Calendario su entrambe le rotte; form con Field/Button
+
+**Task**
+
+- ✅ **design** — Done — Telai calendario e nuovo evento.
+- **frontend** — In Review — Due rotte, `AppTemplate`, tab Calendario.
+- **backend** — In Review — `/v1/events`.
+- **qa** — Ready for Dev — Elenco, form, vuoto; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+### Pagine · 05 Enciclopedia — Ready for Dev
+
+`/enciclopedia`, `/enciclopedia/[id]` · [`us-05-enciclopedia.md`](us-05-enciclopedia.md)
+
+Elenco voci e pagina voce.
+
+**Criteri di accettazione**
+
+- Coppia mobile/desktop; tab Enciclopedia; telaio del file, non una wiki generica
+
+**Task**
+
+- ✅ **design** — Done — Telai elenco e voce.
+- **frontend** — In Review — `app/enciclopedia/`, `AppTemplate`.
+- **backend** — In Review — `/v1/encyclopedia`.
+- **qa** — Ready for Dev — Elenco, voce, vuoto; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+### Pagine · 06 Profilo — Ready for Dev
+
+`/profilo`, `/invita` · [`us-06-profilo.md`](us-06-profilo.md)
+
+Scheda della persona, foto, invito di un vicino.
+
+**Criteri di accettazione**
+
+- Telai con foto e senza; azioni Scegli / Cambia / Togli; stessa immagine su disco menu e profilo
+
+**Task**
+
+- ✅ **design** — Done — Telai profilo, foto, invita.
+- **frontend** — In Review — Due rotte; foglio sistema per la foto. *Criteri:* testi azioni; iniziale se manca. Dominio foto ancora differito.
+- **backend** — In Review — Persona, foto, inviti. *Criteri:* campo foto in dominio ancora da chiudere.
+- **qa** — Ready for Dev — Foto non fail bloccante; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+### Pagine · 07 Avvisi — Ready for Dev
+
+`/avvisi` · [`us-07-avvisi.md`](us-07-avvisi.md)
+
+Elenco avvisi e badge `goldenrod` sul disco.
+
+**Criteri di accettazione**
+
+- Coppia mobile/desktop; vuoto; badge non letti
+
+**Task**
+
+- ✅ **design** — Done — Telai avvisi.
+- **frontend** — In Review — `app/avvisi.tsx`; vuoto; badge.
+- **backend** — In Review — `GET /v1/alerts`.
+- **qa** — Ready for Dev — Elenco, vuoto, badge; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+### Pagine · 08 Messaggi — Ready for Dev
+
+`/chat`, `/chat/[id]` · [`us-08-messaggi.md`](us-08-messaggi.md)
+
+Lista e thread; su desktop affiancati.
+
+**Criteri di accettazione**
+
+- Coppia mobile/desktop; desktop lista | thread; vuoto; `ChatRow` con iniziale
+
+**Task**
+
+- ✅ **design** — Done — Telai lista e thread.
+- **frontend** — In Review — `app/chat/`; due colonne su desktop.
+- **backend** — In Review — `/v1/threads`.
+- **qa** — Ready for Dev — Lista, thread, vuoto; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+### Pagine · 09 Scambi — Ready for Dev
+
+`/scambio-concluso`, `/concludi` · [`us-09-scambi.md`](us-09-scambi.md)
+
+Chiudere uno scambio e vedere quelli conclusi.
+
+**Criteri di accettazione**
+
+- Coppia mobile/desktop; vuoto se n = 0; riga chrome (US Chrome) punta qui
+
+**Task**
+
+- ✅ **design** — Done — Telai elenco e concludi.
+- **frontend** — In Review — Due rotte; vuoto se n = 0.
+- **backend** — In Review — `/v1/exchanges`.
+- **qa** — Ready for Dev — Concludi, elenco, n = 0; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+### Pagine · 10 Introduzione — Ready for Dev
+
+`/introduzione` · [`us-10-introduzione.md`](us-10-introduzione.md)
+
+Quattro passi al primo ingresso, senza tab, menu né hero. `introSeen` in sessione.
+
+**Criteri di accettazione**
+
+- Quattro schermate e testi della spec introduzione
+- Telaio proprio, non Guest né App
+- Se manca il segno, prima meta interna = `/introduzione`
+
+**Task**
+
+- ✅ **design** — Done — Spec e pagina 10 Figma.
+- **frontend** — In Review — `app/introduzione.tsx`; quattro passi; nessun chrome.
+- **backend** — In Review — `introSeen` in sessione.
+- **qa** — Ready for Dev — Prima volta, già vista, rilettura; remoto dopo infra.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.

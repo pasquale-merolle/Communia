@@ -19,6 +19,7 @@ Regole, persistenza e contratto. L’API vive in `apps/api`.
 - `apps/api/` per Hono, Drizzle, test dell’API.
 - `supabase/` per lo schema.
 - `docs/api/` per il contratto HTTP.
+- La riga del proprio task e il log in `docs/board/us-*.md`. Non `docs/board/README.md`.
 
 `packages/domain` solo con un incarico esplicito dell'orchestratore.
 

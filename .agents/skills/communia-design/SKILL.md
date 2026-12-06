@@ -27,6 +27,6 @@ Figma: `figma-use` prima di `use_figma`. File `MAiPWb7RDOpLfy7fiCC0ui`. Non usar
 
 ## Dove scrivere
 
-Solo `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`. Non `app/` né `src/`.
+Solo `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`. Non `app/` né `src/`. La riga del proprio task e il log in `docs/board/us-*.md`; non `docs/board/README.md`.
 
 Spec: intent, schermate e stati, testi italiani, nomi dall’inventario atomic, che cosa non cambia.

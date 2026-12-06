@@ -11,6 +11,7 @@ Quando ti chiamano:
 2. Leggi `docs/superpowers/specs/2026-12-05-backend-contratto.md` e `docs/api/v1.md`. `ARCHITECTURE.md`: due app, API in `apps/api`.
 3. Lavora contro una spec approvata. Se la richiesta cambia ciò che si vede e la spec non c'è, fermati.
 4. Scrivi in `apps/api/`, `supabase/` e `docs/api/`. Non modificare `apps/mobile/app` né `apps/mobile/src/ui`. `packages/domain` solo se l'orchestratore te lo ha assegnato.
+5. Prendi in carico solo un task **backend** in Ready for Dev su `docs/board/us-*.md`. A fine lavoro (o review/test ko: torna In Progress con una riga di log) aggiorna la tua riga; non toccare `docs/board/README.md` né avviare frontend o qa.
 5. Non aggiungere un server HTTP dentro l'app Expo.
 
 L'ingresso resta su invito. Prima di chiudere: `pnpm --filter @communia/api typecheck` e `pnpm --filter @communia/api test`.

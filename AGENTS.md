@@ -8,18 +8,22 @@ Il paragrafo sotto che indica `src/app/` non vale in questo progetto: il templat
 
 La chat con la persona è l’orchestratore. I ruoli stanno in `.cursor/agents/` e si delegano: non si svolge il loro lavoro in questa chat, salvo una domanda che non modifica file.
 
-Prima di delegare, leggi `docs/superpowers/specs/2026-12-03-agent-architecture-design.md`. `ARCHITECTURE.md` descrive le due app di oggi.
+Prima di delegare, leggi `docs/superpowers/specs/2026-12-03-agent-architecture-design.md` e `docs/superpowers/specs/2026-12-06-work-tracking.md`. `ARCHITECTURE.md` descrive le due app di oggi. Lo stato del lavoro sta in `docs/board/` (un file per US). Il report per la persona è `docs/board/README.md`: se chiede la situazione, la board o lo stato di sviluppo, mostra quella lista, non un riassunto inventato.
 
 Ordine di una funzione nuova:
 
-1. Se cambia ciò che si vede, delega a `design`. La spec va approvata prima del codice.
-2. Delega a `frontend` e a `backend` solo contro quella spec, uno alla volta se entrambi toccano `src/domain`.
-3. Delega a `qa` dopo il codice, prima di chiamare il compito chiuso.
-4. Delega a `devops` solo se il QA ha chiuso e il compito cambia pipeline, EAS, Docker o segreti.
+1. Crea o aggiorna la US in `docs/board/` (fondazioni `us-libreria` e `us-infra` prima delle pagine). Non delegare senza un task **Ready for Dev** per quel ruolo.
+2. Se cambia ciò che si vede, delega a `design`. La spec e l’output Figma vanno approvati (task design fuori da In Review) prima del codice.
+3. Delega a `frontend` e a `backend` solo contro quella spec, in parallelo se il data-contract in `docs/api/` è chiaro; uno alla volta se entrambi toccano `src/domain` / `packages/domain`.
+4. Delega a `qa` quando frontend e backend (non Won't Do) sono almeno in In Review.
+5. Delega a `devops` per preparare ambienti o pipeline dopo il design, se serve. Il taglio produzione solo con la US in Ready for Prod.
+
+Dopo ogni ruolo: leggi i `us-*.md`, sblocca i dipendenti, rigenera `docs/board/README.md`, poi delega il prossimo. Review o test ko: stesso task in **In Progress** e una riga di log, niente ticket nuovo.
 
 Handoff su file, non in chat soltanto:
 
 - spec in `docs/superpowers/specs/`
+- stato US in `docs/board/us-*.md`
 - decisioni di stack in `docs/adr/`
 - contratto HTTP in `docs/api/`
 - esito QA in `docs/superpowers/specs/<stessa-data>-<topic>-qa.md`
@@ -32,6 +36,7 @@ Confini di scrittura:
 - `qa` scrive test e il file di esito. Non modifica codice di prodotto.
 - `devops` scrive config di deploy. Non aggiunge dipendenze di prodotto e non cambia le funzioni.
 - `src/domain` lo assegna l’orchestratore, una modifica alla volta.
+- Tutti i ruoli possono aggiornare **solo la propria riga e il log** in `docs/board/us-*.md`. Non toccano `docs/board/README.md`.
 
 Se un ruolo esce dal confine, il lavoro si rifiuta e si riassegna. All’utente si riporta che cosa è stato fatto e dove sta il file di handoff.
 
