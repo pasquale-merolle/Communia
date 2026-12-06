@@ -6,7 +6,7 @@ Aggiornato: 6 dicembre 2026.
 
 **✅** = Done. **❌** = Won't Do. Gli altri stati restano senza icona.
 
-Le colonne Ready for Test → Released delle US di prodotto aspettano il QA remoto di `us-infra` (il devops di infra è già Ready for Test).
+Le colonne Ready for Test → Released delle US di prodotto aspettano il QA remoto di `us-infra` (On Hold: account e secret). Il devops di infra è Ready for Test.
 
 ---
 
@@ -33,7 +33,7 @@ Pezzi Figma `A · Atomi` … `D · Template` con lo stesso nome in `src/ui/`. Le
 - ✅ **qa** — Done — Lint, typecheck, esito QA. *Criteri:* scostamenti espliciti (foto profilo differita).
 - ❌ **devops** — Won't Do — Nessun cambio pipeline.
 
-### Infrastruttura — Ready for Dev
+### Infrastruttura — On Hold
 
 File: [`us-infra.md`](us-infra.md)
 
@@ -51,7 +51,7 @@ Due deploy (EAS + Fly), secret fuori dal repo. Sblocca le colonne di rilascio de
 - ❌ **design** — Won't Do — Nessun Figma.
 - ❌ **frontend** — Won't Do — Nessuna schermata.
 - **backend** — In Review — API e schema nel repo. *Criteri:* `apps/api/` e `supabase/schema.sql`; test locali del taglio.
-- **qa** — Ready for Dev — Prove su Fly e EAS. *Criteri:* health API, client parla con API, file `*-qa.md`.
+- **qa** — On Hold — Prove locali ok; remoto attende account. *Criteri:* health API, client parla con API, file `*-qa.md`.
 - **devops** — Ready for Test — `docs/deploy.md` e workflow. *Criteri:* istruzioni secret; live lo chiude il QA.
 
 ### ✅ Chrome — Done
@@ -244,7 +244,7 @@ Chiudere uno scambio e vedere quelli conclusi.
 - **qa** — Ready for Dev — Concludi, elenco, n = 0; remoto dopo infra.
 - ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
 
-### Pagine · 10 Introduzione — Ready for Dev
+### Pagine · 10 Introduzione — In Review
 
 `/introduzione` · [`us-10-introduzione.md`](us-10-introduzione.md)
 
@@ -252,14 +252,14 @@ Quattro passi al primo ingresso, senza tab, menu né hero. `introSeen` in sessio
 
 **Criteri di accettazione**
 
-- Quattro schermate e testi della spec introduzione
+- Quattro schermate e testi Figma (Casa, Dono, Ritrovo, Fiducia)
 - Telaio proprio, non Guest né App
 - Se manca il segno, prima meta interna = `/introduzione`
 
 **Task**
 
-- ✅ **design** — Done — Spec e pagina 10 Figma.
+- ✅ **design** — Done — Spec riallineata ai telai (Casa/Dono/Ritrovo/Fiducia). Canvas non toccato.
 - **frontend** — In Review — `app/introduzione.tsx`; quattro passi; nessun chrome.
 - **backend** — In Review — `introSeen` in sessione.
-- **qa** — Ready for Dev — Prima volta, già vista, rilettura; remoto dopo infra.
+- **qa** — In Review — e2e 5/5; remoto dopo infra. *Criteri:* prima volta, già vista, rilettura; copy Figma.
 - ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.

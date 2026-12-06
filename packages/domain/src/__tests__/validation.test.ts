@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { applyPatchPersona, toPersonaPubblica, toPersonaSessione } from '../people';
+import { seedBoard } from '../seed';
 import { composeShareText, webUrlPerInvito } from '../inviteText';
 import type { Person } from '../types';
 import {
@@ -83,6 +84,10 @@ describe('persona', () => {
     expect(next.introSeen).toBe(false);
     expect(next.photo).toBe('');
     expect(applyPatchPersona(person, { introSeen: true }).introSeen).toBe(true);
+  });
+  it('la foto non cambia introSeen; il seme è già visto', () => {
+    expect(applyPatchPersona(person, { photo: 'y' }).introSeen).toBe(false);
+    expect(seedBoard().people.every((item) => item.introSeen)).toBe(true);
   });
 });
 

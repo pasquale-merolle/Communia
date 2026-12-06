@@ -1,7 +1,7 @@
 # Communia: gerarchia Atomic Design
 
 Data: 5 dicembre 2026  
-Aggiornato: 5 dicembre 2026 (Type/* in Figma, pagine su istanze A–C)  
+Aggiornato: 6 dicembre 2026 (`DisplayTitle` 28 Inter vs `Type/Title` 22; Type/* in Figma restano quelli del 5)  
 Stato: fonte unica di **componenti e tipo**. Approccio **2** scelto dalla persona.  
 Non sostituisce il sistema visivo né la navigazione. Indice: [`README.md`](README.md).
 
@@ -41,12 +41,15 @@ Componenti testo in `A · Atomi`, proprietà TEXT `children` (Code Connect futur
 | --- | --- | --- | --- | --- | --- | --- |
 | `Type/Display` | `S:cf578c949ddd9ec1d86ef608633204d984edee4b,` | `2090:2404` | 28 | Regular PT Serif | `leafInk` `#12351F` | wordmark in `LogoEsteso` / `LogoWhite` |
 | `Type/Title` | `S:41f4f58ac48c4ddaa0a8c94b65ed499edc407a72,` | `2090:2406` | 22 | Semi Bold Inter | `leafInk` `#12351F` | `src/ui/atoms/Title.tsx` |
+| *(prodotto)* `DisplayTitle` | — (non è uno stile `Type/*` nel file) | — | 28 | Semi Bold Inter, leading 34 | `leafInk` `#12351F` | `src/ui/atoms/DisplayTitle.tsx` — solo titolo di passo in `/introduzione` |
 | `Type/Body` | `S:7dde2f271e644a8b5cd41598bebe84f8c46b881d,` | `2090:2408` | 16 | Regular Inter | `leafText` `#2A4A32` | `src/ui/atoms/Body.tsx` |
 | `Type/Meta` | `S:779732c53bc73b8689fe559e887bafbe401216f3,` | `2090:2410` | 13 | Regular Inter | `bark` `#8B4513` | `src/ui/atoms/Meta.tsx` |
 | `Type/Label` | `S:c49f41e7779f387faa778a61e12f3c12622bab8d,` | `2090:2412` | 16 | Semi Bold Inter | `leafInk` `#12351F` | `src/ui/atoms/Label.tsx` |
 | `Type/Button` | `S:9032a8626066be7c0932544003127133041ac752,` | set `2090:2414` (`kind=primary` `2090:2415`, `kind=ghost` `2090:2417`) | 16 | Semi Bold Inter | bianco / `leafInk` | `src/ui/atoms/Button.tsx` |
 
 Titoli sull’hero fotografico restano bianchi (overlay); non usano il fill `leafInk` di `Type/Title`. Etichette tab 11px non hanno uno stile Type. `Chrome/HeaderPaper` Title usa `Type/Title` (22) sul master; sulle pagine 01–09 il titolo sta già nell’hero: **non** duplicare HeaderPaper.
+
+`DisplayTitle` (28 Inter Semi Bold / leading 34 / `leafInk`) **non** è `Type/Title` (22) e **non** è `Type/Display` (PT Serif 28, solo wordmark). Non si aggiunge uno stile Type in Figma per copiarlo: il titolo di passo nei telai `10 · Introduzione` è testo Inter 28 sul canvas. In prodotto è un atomo a parte. `Type/Title` resta 22 sulle altre pagine.
 
 ---
 
@@ -119,6 +122,7 @@ Il piano Figma è **Starter**. `get_code_connect_suggestions` / `send_code_conne
 | --- | --- | --- |
 | `Type/Display` | `2090:2404` | wordmark `LogoEsteso` / `LogoWhite` · TEXT `children` |
 | `Type/Title` | `2090:2406` | `src/ui/atoms/Title.tsx` `Title` · TEXT `children` |
+| `DisplayTitle` | — | `src/ui/atoms/DisplayTitle.tsx` · titolo passo `/introduzione` (28 Inter; non è `Type/*`) |
 | `Type/Body` | `2090:2408` | `src/ui/atoms/Body.tsx` `Body` · TEXT `children` |
 | `Type/Meta` | `2090:2410` | `src/ui/atoms/Meta.tsx` `Meta` · TEXT `children` |
 | `Type/Label` | `2090:2412` | `src/ui/atoms/Label.tsx` `Label` · TEXT `children` |

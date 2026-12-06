@@ -1,12 +1,15 @@
 import { Text, View } from 'react-native';
 
-import { LogoMark } from '@/src/ui/atoms/LogoMark';
+import { LocalSvg } from '@/src/ui/atoms/LocalSvg';
+import { logoWhiteXml } from '@/src/ui/svg/logoWhite';
 
-export function LogoWhite({ size = 24 }: { size?: number }) {
+export function LogoWhite({ size = 36 }: { size?: number }) {
   return (
     <View className="flex-row items-center gap-2">
-      <LogoMark size={size} inverted />
-      <Text className="font-display text-lg leading-6 text-white">Communia</Text>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <LocalSvg xml={logoWhiteXml} width={size} height={size} />
+      </View>
+      <Text className="font-display text-[28px] leading-[34px] text-white">Communia</Text>
     </View>
   );
 }

@@ -118,6 +118,7 @@ describe('API v1 taglio', () => {
     const headers = { authorization: `Bearer ${session.token}` };
     const me = await app.request('/v1/session', { headers });
     expect(me.status).toBe(200);
+    expect(((await json(me)) as { me: { introSeen: boolean } }).me.introSeen).toBe(false);
 
     const board = await app.request('/v1/board', { headers });
     const snapshot = (await json(board)) as { people: unknown[]; encyclopedia: unknown[]; alerts: unknown[] };
@@ -126,7 +127,9 @@ describe('API v1 taglio', () => {
     expect(snapshot.alerts).toEqual([]);
 
     const people = await app.request('/v1/people', { headers });
-    expect((await people.json() as unknown[]).length).toBe(1);
+    const publicPeople = (await people.json()) as Record<string, unknown>[];
+    expect(publicPeople).toHaveLength(1);
+    expect(publicPeople[0]).not.toHaveProperty('introSeen');
     const exchanges = await app.request('/v1/exchanges', { headers });
     expect(await json(exchanges)).toEqual([]);
 
@@ -138,6 +141,8 @@ describe('API v1 taglio', () => {
     const after = (await json(patched)) as { introSeen: boolean; photo: string };
     expect(after.introSeen).toBe(true);
     expect(after.photo).toContain('data:');
+    const sessionSeen = await app.request('/v1/session', { headers });
+    expect(((await json(sessionSeen)) as { me: { introSeen: boolean } }).me.introSeen).toBe(true);
 
     const ignoreFalse = await app.request('/v1/people/me', {
       method: 'PATCH',

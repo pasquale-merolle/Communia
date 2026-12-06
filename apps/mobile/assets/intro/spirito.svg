@@ -1,0 +1,36 @@
+<svg width="480" height="400" viewBox="0 0 480 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="spirito_Pagine &#194;&#183; 10 Introduzione">
+<g id="spirito_Illustrazioni">
+<g id="spirito_Illu/Intro/Spirito">
+<g id="spirito_open-heart">
+<path id="spirito_Vector" d="M240 302C219 292 177 264 138 231C94.0001 194 63.0001 159 64.0001 119C65.0001 78 95.0001 49 133 49C174 49 207 69 227 100C233 109 231 121 222 126C214 131 203 128 198 119C183 96 162 84 136 84C114 84 99.0001 99 99.0001 121C98.0001 150 123 180 160 212C188 237 218 260 240 274V302Z" fill="url(#spirito_paint0_linear_0_1)"/>
+<path id="spirito_Vector_2" d="M240 302C261 292 303 264 342 231C386 194 417 159 416 119C415 78 385 49 347 49C306 49 273 69 253 100C247 109 249 121 258 126C266 131 277 128 282 119C297 96 318 84 344 84C366 84 381 99 381 121C382 150 357 180 320 212C292 237 262 260 240 274V302Z" fill="url(#spirito_paint1_linear_0_1)"/>
+</g>
+<g id="spirito_small-heart">
+<path id="spirito_Vector_3" d="M239.5 243C225.062 233.91 187 206.642 187 183.269C187 166.388 198.812 156 213.25 156C225.062 156 234.25 162.493 239.5 171.582C244.75 162.493 253.938 156 265.75 156C280.188 156 292 166.388 292 183.269C292 206.642 253.938 233.91 239.5 243Z" fill="url(#spirito_paint2_linear_0_1)"/>
+</g>
+<g id="spirito_soft-hill">
+<path id="spirito_Vector_4" d="M98.0001 349C139 326 189 315 240 315C291 315 341 326 382 349C385 351 383 353 379 352C331 342 285 338 240 338C195 338 149 342 101 352C97.0001 353 95.0001 351 98.0001 349Z" fill="url(#spirito_paint3_linear_0_1)"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="spirito_paint0_linear_0_1" x1="240" y1="49" x2="240" y2="352" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CB342"/>
+<stop offset="1" stop-color="#2E7D32"/>
+</linearGradient>
+<linearGradient id="spirito_paint1_linear_0_1" x1="240" y1="49" x2="240" y2="352" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CB342"/>
+<stop offset="1" stop-color="#2E7D32"/>
+</linearGradient>
+<linearGradient id="spirito_paint2_linear_0_1" x1="239.5" y1="-18" x2="239.5" y2="375.448" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CB342"/>
+<stop offset="1" stop-color="#2E7D32"/>
+</linearGradient>
+<linearGradient id="spirito_paint3_linear_0_1" x1="240" y1="49" x2="240" y2="352" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CB342"/>
+<stop offset="1" stop-color="#2E7D32"/>
+</linearGradient>
+</defs>
+</svg>

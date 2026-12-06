@@ -2,23 +2,21 @@
 
 Due app, un push. Su `main` GitHub Actions prova e pubblica **entrambe**: API su Fly.io (`fra`), client web su EAS Hosting. I secret non stanno nel repository.
 
-Piani free: Postgres su Supabase, macchine Fly che si spengono da sole, quota EAS Hosting. GitHub Pages e AWS non fanno parte di questo flusso.
+Piani free: Postgres su Supabase (piano free), Fly.io con `auto_stop_machines = "stop"` e `min_machines_running = 0` (le macchine si spengono da sole, cold start al primo hit), quota EAS Hosting. GitHub Pages e AWS non fanno parte di questo flusso.
 
-## Una volta sola (prima del primo `main`)
+Immagine API: un solo file, [`Dockerfile.api`](../Dockerfile.api) in radice (contesto monorepo: workspace, `.npmrc`, `packages/domain`). `apps/api/Dockerfile` non esiste.
 
-Fallo in quest’ordine. Finché manca un pezzo, il push su `main` farà fallire il job di deploy (i test possono comunque passare).
+## Una volta sola (quando hai gli account)
 
-### 1. GitHub
+Gli account Fly, Supabase, EAS e i secret GitHub li crea la persona: niente `fly apps create`, niente `eas deploy --prod`, niente login remoto da questa checklist finché gli account non ci sono. Poi, in quest’ordine:
 
-Repo: [github.com/pasquale-merolle/Communia](https://github.com/pasquale-merolle/Communia). Branch di produzione: `main`.
-
-### 2. Supabase (dati)
+### 1. Supabase (schema)
 
 1. Crea un progetto sul piano free.
 2. SQL Editor: esegui [`supabase/schema.sql`](../supabase/schema.sql).
 3. Copia la **connection string** (URI, utente `postgres` o pooler). Non la anon key e non la `service_role` nel client.
 
-### 3. Fly.io (API)
+### 2. Fly.io (app + secret API)
 
 ```bash
 fly auth login
@@ -29,9 +27,9 @@ fly secrets set --app communia-api \
   COMMUNIA_WEB_ORIGIN='https://<url-eas>'
 ```
 
-`COMMUNIA_WEB_ORIGIN` è l’origine HTTPS del client su EAS (la conosci dopo il primo hosting; nel frattempo va bene l’URL provvisorio, poi aggiorni il secret). Regione e health check sono in [`apps/api/fly.toml`](../apps/api/fly.toml). Nome app: `communia-api`.
+`COMMUNIA_WEB_ORIGIN` è l’origine HTTPS del client su EAS (la conosci dopo il primo hosting; nel frattempo va bene l’URL provvisorio, poi aggiorni il secret). Regione, health check e spegnimento macchine sono in [`apps/api/fly.toml`](../apps/api/fly.toml). Nome app: `communia-api`.
 
-### 4. Expo / EAS (client web)
+### 3. Expo / EAS (client web)
 
 ```bash
 cd apps/mobile
@@ -43,7 +41,9 @@ Il `projectId` è già in `app.json` (`pasquino`). Il primo `deploy` crea il sit
 
 Token CI: [expo.dev](https://expo.dev) → Access tokens → `EXPO_TOKEN`.
 
-### 5. Secret su GitHub
+### 4. Secret su GitHub
+
+Repo: [github.com/pasquale-merolle/Communia](https://github.com/pasquale-merolle/Communia). Branch di produzione: `main`.
 
 Repo → Settings → Secrets and variables → Actions:
 
@@ -55,7 +55,9 @@ Repo → Settings → Secrets and variables → Actions:
 
 `DATABASE_URL` e `COMMUNIA_BOOTSTRAP_SECRET` stanno **solo su Fly**, non in GitHub. `COMMUNIA_WEB_ORIGIN` idem.
 
-### 6. Primo membro
+Finché manca un pezzo, il push su `main` farà fallire il job di deploy (i test possono comunque passare).
+
+### 5. Primo membro
 
 Dopo che l’API è in aria:
 
@@ -88,11 +90,14 @@ File: [`.github/workflows/api.yml`](../.github/workflows/api.yml) e [`.github/wo
 - **Push su `main`**: i due workflow partono **sempre entrambi** (non filtrano sulla cartella). Se i test passano, API → Fly, client → EAS Hosting `--prod`.
 - Un job rosso non pubblica quell’app. L’altra può andare comunque, perché i workflow sono indipendenti.
 
-Per una funzione nuova: branch, PR, merge su `main`. Non serve un deploy a mano se i secret del passo 5 ci sono.
+Per una funzione nuova: branch, PR, merge su `main`. Non serve un deploy a mano se i secret del passo 4 ci sono.
 
 ## Comandi locali (senza aspettare CI)
 
 ```bash
+# Immagine API (verifica locale, dalla radice)
+docker build -f Dockerfile.api .
+
 # API, dalla radice del repo
 flyctl deploy --config apps/api/fly.toml --dockerfile Dockerfile.api
 
@@ -102,4 +107,4 @@ cd apps/mobile && npx eas-cli@latest deploy --prod
 
 ## Quando riprendiamo
 
-Il taglio in codice c’è (ingresso, introduzione, bacheca, profilo). Manca il giro live: secret, `fly apps create`, primo `eas deploy`, schema su Supabase, poi un push su `main` e i due job verdi. Il resto delle schermate (mappa, chat, calendario, POST annunci/scambi) è fuori da questo taglio.
+Il taglio in codice c’è (ingresso, introduzione, bacheca, profilo). Manca il giro live: account e secret (Supabase, Fly, EAS, GitHub), `fly apps create`, primo `eas deploy`, schema su Supabase, poi un push su `main` e i due job verdi. Il resto delle schermate (mappa, chat, calendario, POST annunci/scambi) è fuori da questo taglio.

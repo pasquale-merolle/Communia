@@ -1,8 +1,8 @@
 # US Infrastruttura
 
 - id: `us-infra`
-- stato: Ready for Dev
-- blocked_by: —
+- stato: On Hold
+- blocked_by: account e secret della persona (Supabase, Fly, EAS, GitHub)
 
 Spec operativa: [`docs/deploy.md`](../deploy.md). Stack: [`2026-12-03-agent-architecture-design.md`](../superpowers/specs/2026-12-03-agent-architecture-design.md).
 
@@ -46,7 +46,7 @@ Criteri:
 
 Output: API, schema, test del taglio.
 
-### qa — Ready for Dev
+### qa — On Hold
 
 Descrizione: provare API e client sugli ambienti remoti quando i secret ci sono.
 
@@ -56,7 +56,7 @@ Criteri:
 - Client su EAS Hosting parla con l’API.
 - Esito in un file `*-qa.md`.
 
-Output: prove remote (non ancora eseguite).
+Output: prove locali in [`2026-12-06-us-infra-qa.md`](../superpowers/specs/2026-12-06-us-infra-qa.md). Remoto On Hold: account e secret della persona.
 
 ### devops — Ready for Test
 
@@ -79,3 +79,7 @@ Output: [`docs/deploy.md`](../deploy.md), `.github/workflows/`.
 | 2026-12-05 | devops | In Progress | Ready for Test | Pipeline e istruzioni; secret e SQL su Supabase da applicare |
 | 2026-12-05 | qa | Backlog | Ready for Dev | Sbloccato per test remoto; non eseguito (secret) |
 | 2026-12-06 | orchestratore | — | — | Board: collo di bottiglia QA Ready for Dev |
+| 2026-12-06 | orchestratore | — | — | Stack confermato Fly+EAS (niente API in Expo). Account/secret dopo. Devops In Progress: un Dockerfile, build locale. QA In Progress: prove locali, remoto On Hold. |
+| 2026-12-06 | devops | In Progress | Ready for Test | Un solo `Dockerfile.api` (rimosso `apps/api/Dockerfile`); `docker build -f Dockerfile.api .` ok. `docs/deploy.md` checklist: Supabase schema → Fly app+secrets → EAS → GitHub. Live (Fly/EAS) attende account/secret della persona; QA remoto On Hold. |
+| 2026-12-06 | qa | In Progress | On Hold | Test/lint/typecheck locali passati. Remoto non eseguito: account e secret della persona. Esito `2026-12-06-us-infra-qa.md`. |
+| 2026-12-06 | orchestratore | — | On Hold | US On Hold: qa On Hold. Devops Ready for Test. README rigenerato. Ripresa: account poi qa Ready for Dev. |

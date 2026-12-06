@@ -2,6 +2,7 @@ app = "communia-api"
 primary_region = "fra"
 
 [build]
+  # Contesto: radice del repo. Unico Dockerfile API (workspace + .npmrc).
   dockerfile = "../../Dockerfile.api"
 
 [env]

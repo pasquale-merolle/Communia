@@ -1,39 +1,51 @@
 import { Redirect, useRouter } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCommunity } from '@/src/data/store';
-import { Body, Button, Title } from '@/src/ui/atoms';
+import { Body, Button, DisplayTitle, Label } from '@/src/ui/atoms';
 import { LogoEsteso } from '@/src/ui/atoms/LogoEsteso';
 import { IntroFigure } from '@/src/ui/organisms/IntroFigure';
 
 const steps = [
   {
-    title: 'Lo spirito',
-    lead: 'Da queste parti ci si dà una mano.',
-    body: 'Communia nasce intorno a Ca Bortolani, in Valsamoggia. Non è un negozio né un social: è uno spazio per i vicini che si conoscono, o che vogliono conoscersi piano piano. Si offre quello che avanza, si chiede quando serve, senza mettere un prezzo su ogni favore. L’idea è restare vicini anche quando non si passa ogni giorno davanti alla stessa porta.',
+    title: 'Casa',
     figure: 'spirito' as const,
+    body: `Communia nasce intorno a Ca' Bortolani, in Valsamoggia. Non è un negozio e nemmeno un social: è uno spazio per vicini che si conoscono già, o che hanno voglia di farlo, con calma. Si offre quello che avanza e si chiede quello che serve, senza dare un prezzo a ogni favore. Così si resta vicini anche quando non ci si incrocia tutti i giorni.`,
   },
   {
-    title: 'Gli scambi',
-    lead: 'Si passa di mano in mano.',
-    body: 'In Communia uno scambio è quando qualcosa passa davvero: un cesto di verdure, un’ora in orto, un passaggio in macchina, un aiuto in casa. Per tenerne traccia usiamo le ore: dare tempo alla comunità fa salire il saldo, riceverlo lo fa scendere. Non è un debito in denaro e non è una multa — è un modo per ricordare chi ha dato una mano e chi l’ha ricevuta. Scrivere in chat non conta come scambio finché non avete messo qualcosa in comune.',
+    title: 'Dono',
     figure: 'scambi' as const,
+    body: `In Communia c'è uno scambio quando qualcosa passa davvero da una persona all'altra: un cesto di verdure, un'ora nell'orto, un passaggio in macchina, un aiuto in casa. Per tenerne traccia usiamo le ore: quando dai tempo il tuo saldo sale, quando ne ricevi scende. Non è un debito in denaro né una multa, è solo un modo per ricordare chi ha dato una mano e chi l'ha ricevuta.`,
   },
   {
-    title: 'I luoghi',
-    lead: 'Quattro posti, una comunità.',
-    body: 'La bacheca è dove si chiede e si offre: annunci chiari, senza rumore. La mappa mostra chi abita da queste parti e dove, se lo vuoi, ti trovi — non serve segnare la porta di casa. Il calendario raccoglie incontri, mercatini e giornate in comune. L’enciclopedia tiene quello che si impara insieme: una ricetta, un nome di pianta, un gesto che vale la pena ripetere. Non sono quattro app diverse: sono gli angoli della stessa comunità.',
+    title: 'Ritrovo',
     figure: 'luoghi' as const,
   },
   {
-    title: 'Il cerchio',
-    lead: 'Sei dentro perché qualcuno ti ha invitato.',
-    body: 'Non c’è un’iscrizione aperta. Ogni persona entra con un codice di chi è già dentro: così il cerchio resta vicino, non anonimo. Quando ti senti pronto, puoi invitare a tua volta un vicino con un link tuo. Non è un numero da diffondere: è una scelta, persona per persona, come quando passi il nome di qualcuno di cui ti fidi.',
+    title: 'Fiducia',
     figure: 'cerchio' as const,
+    body: `In Communia si entra con il codice di qualcuno che c'è già. Così il cerchio resta fatto di vicini, non di sconosciuti. Quando ti senti pronto, puoi invitare qualcuno con un link tutto tuo. Non è da far girare a caso: si sceglie persona per persona, come quando fai il nome di qualcuno di cui ti fidi.`,
   },
 ];
+
+function Em({ children }: { children: string }) {
+  return <Text className="font-sans font-bold text-base leading-6 text-leafText">{children}</Text>;
+}
+
+function RitrovoBody() {
+  return (
+    <Body>
+      In <Em>bacheca</Em> si chiede e si offre, con annunci chiari e senza rumore. Sulla <Em>mappa</Em> vedi chi
+      abita da queste parti e, se vuoi, ti fai trovare anche tu, senza bisogno di indicare la porta di casa. Il{' '}
+      <Em>calendario</Em> raccoglie incontri, mercatini e giornate insieme. L{'\''}
+      <Em>enciclopedia</Em> custodisce quello
+      che impariamo: una ricetta, il nome di una pianta, un gesto che vale la pena ripetere. Non sono quattro app
+      diverse, ma quattro angoli dello stesso posto.
+    </Body>
+  );
+}
 
 export default function Introduzione() {
   const { ready, me, markIntroSeen } = useCommunity();
@@ -64,38 +76,36 @@ export default function Introduzione() {
     void markIntroSeen().then(() => router.replace(dest));
   }
 
-  const content = (
-    <View className={`flex-1 px-6 ${desktop ? 'max-w-[440px] self-center justify-center' : ''}`}>
-      <View className="pt-2">
+  return (
+    <View
+      className="flex-1 bg-linen"
+      style={{
+        paddingTop: Math.max(insets.top, desktop ? 8 : 48),
+        paddingBottom: Math.max(insets.bottom, desktop ? 8 : 28),
+      }}
+    >
+      <View className={`flex-1 ${desktop ? 'w-full max-w-[440px] self-center gap-4 px-7' : 'gap-3 px-6'}`}>
         <LogoEsteso />
-      </View>
-      <View className="items-center py-6" accessible={false}>
-        <IntroFigure kind={current.figure} />
-      </View>
-      <View className="mb-5 flex-row justify-center gap-2">
-        {steps.map((_, index) => (
-          <View
-            key={index}
-            accessibilityLabel={`Passo ${index + 1} di 4`}
-            className={`h-2 w-2 rounded-full ${index === step ? 'bg-forest' : 'bg-mist'}`}
-          />
-        ))}
-      </View>
-      <Title>{current.title}</Title>
-      <Body>{current.lead}</Body>
-      <Body>{current.body}</Body>
-      <View className="mt-auto pb-2">
-        <Button label={primary} onPress={goNext} />
-        <Pressable accessibilityRole="link" onPress={skip} className="mt-3 items-center">
-          <Text className="font-sans text-base text-leafInk underline">Salta</Text>
+        <View className="items-center">
+          <IntroFigure kind={current.figure} desktop={desktop} />
+        </View>
+        <View className="flex-row justify-center gap-2">
+          {steps.map((_, index) => (
+            <View
+              key={index}
+              accessibilityLabel={`Passo ${index + 1} di 4`}
+              className={`h-2 w-2 rounded-full ${index === step ? 'bg-forest' : 'bg-mist'}`}
+            />
+          ))}
+        </View>
+        <DisplayTitle>{current.title}</DisplayTitle>
+        {current.title === 'Ritrovo' ? <RitrovoBody /> : <Body>{current.body}</Body>}
+        <View className="flex-1" />
+        <Button label={primary} onPress={goNext} wide />
+        <Pressable accessibilityRole="link" onPress={skip} className="items-center">
+          <Label>Salta</Label>
         </Pressable>
       </View>
-    </View>
-  );
-
-  return (
-    <View className="flex-1 bg-linen" style={{ paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 24) }}>
-      {content}
     </View>
   );
 }
