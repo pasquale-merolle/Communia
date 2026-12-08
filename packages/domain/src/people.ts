@@ -10,6 +10,7 @@ export function toPersonaPubblica(person: Person): PersonaPubblica {
     lng: person.lng,
     about: person.about,
     photo: person.photo,
+    memberKind: person.memberKind,
     reputation: person.reputation,
     feedbackCount: person.feedbackCount,
     hoursGiven: person.hoursGiven,
@@ -31,6 +32,7 @@ export function applyPatchPersona(
     lng?: number | null;
     photo?: string;
     introSeen?: boolean;
+    memberKind?: Person['memberKind'];
   },
 ): Person {
   const next = { ...person };
@@ -40,5 +42,6 @@ export function applyPatchPersona(
   if (patch.lng !== undefined) next.lng = patch.lng;
   if (patch.photo !== undefined) next.photo = patch.photo.trim();
   if (patch.introSeen === true) next.introSeen = true;
+  if (patch.memberKind !== undefined) next.memberKind = patch.memberKind;
   return next;
 }

@@ -123,14 +123,14 @@ function Profilo() {
       </Body>
       <TextLink href="/invita">Invita una persona</TextLink>
       <TextLink href="/introduzione">Rivedi l’introduzione</TextLink>
-      <Text className="mb-2 mt-2 font-sans text-lg font-semibold leading-6 text-leafInk">Il tuo punto</Text>
+      <Text className="mb-2 mt-2 font-sans text-lg font-semibold leading-6 text-leafInk">La tua posizione</Text>
       <Body>
         {me.lat == null
-          ? 'Non hai ancora messo un punto.'
-          : 'Il punto c’è. Puoi spostarlo quando vuoi: non deve essere la porta di casa.'}
+          ? 'Non hai ancora messo una posizione.'
+          : 'La posizione c’è. Puoi spostarla quando vuoi: non deve essere la porta di casa.'}
       </Body>
-      <TextLink href="/mappa">Scegli il punto sulla mappa</TextLink>
-      {me.lat != null ? <Button label="Togli il punto" kind="ghost" onPress={() => setMyPoint(null)} /> : null}
+      <TextLink href="/mappa">Scegli la posizione sulla mappa</TextLink>
+      {me.lat != null ? <Button label="Togli la posizione" kind="ghost" onPress={() => setMyPoint(null)} /> : null}
       <Text className="mb-2 mt-2 font-sans text-lg font-semibold leading-6 text-leafInk">Cosa racconti</Text>
       <Field label="Dove abiti" value={place} onChangeText={setPlace} />
       <Field label="Due righe" value={about} onChangeText={setAbout} multiline />

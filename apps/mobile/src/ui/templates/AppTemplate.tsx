@@ -19,7 +19,7 @@ export function AppTemplate({
 }: {
   children: ReactNode;
   title?: string;
-  content?: 'feed' | 'column';
+  content?: 'feed' | 'column' | 'wide';
 }) {
   const { ready, me, board, remoteNote, mode, refresh } = useCommunity();
   const pathname = usePathname();
@@ -62,9 +62,9 @@ export function AppTemplate({
         if (desktop) return;
         setCollapsed(event.nativeEvent.contentOffset.y > 24);
       }}
-      contentContainerClassName={`${desktop ? 'px-8' : 'px-5'} pb-10 pt-4 ${
-        desktop && content === 'column' ? 'max-w-[720px]' : ''
-      }`}
+      contentContainerClassName={`${
+        content === 'wide' ? (desktop ? 'px-10' : 'px-4') : desktop ? 'px-8' : 'px-5'
+      } pb-10 pt-4 ${desktop && content === 'column' ? 'max-w-[720px]' : ''}`}
     >
       {children}
     </ScrollView>

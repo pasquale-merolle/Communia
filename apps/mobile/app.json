@@ -36,6 +36,12 @@
         }
       ],
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Communia usa la posizione del dispositivo solo se la chiedi, per metterla sulla mappa."
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Communia usa la foto che scegli come ritratto del profilo.",

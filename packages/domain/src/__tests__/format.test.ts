@@ -25,7 +25,7 @@ describe('format', () => {
     expect(formatHours(1.5)).toContain('1,5');
     expect(formatHoursPair(1, 2)).toContain('data');
     expect(formatScore(4.5)).toBe('4,5');
-    expect(formatDistance(1.2)).toContain('1,2');
+    expect(formatDistance(1.2)).toBe("1,2 km in linea d'aria");
     expect(asPoint({ lat: null, lng: 1 })).toBeNull();
     expect(asPoint({ lat: 1, lng: 2 })).toEqual({ lat: 1, lng: 2 });
     expect(distanceKm({ lat: 44.34, lng: 11.07 }, { lat: 44.34, lng: 11.07 })).toBeCloseTo(0);

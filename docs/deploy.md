@@ -24,10 +24,13 @@ fly apps create communia-api
 fly secrets set --app communia-api \
   DATABASE_URL='postgres://…' \
   COMMUNIA_BOOTSTRAP_SECRET='…un segreto lungo…' \
-  COMMUNIA_WEB_ORIGIN='https://<url-eas>'
+  COMMUNIA_WEB_ORIGIN='https://<url-eas>' \
+  OPENROUTESERVICE_API_KEY='…'
 ```
 
 `COMMUNIA_WEB_ORIGIN` è l’origine HTTPS del client su EAS (la conosci dopo il primo hosting; nel frattempo va bene l’URL provvisorio, poi aggiorni il secret). Regione, health check e spegnimento macchine sono in [`apps/api/fly.toml`](../apps/api/fly.toml). Nome app: `communia-api`.
+
+`OPENROUTESERVICE_API_KEY` serve a `GET /v1/routes` (percorso piedi/auto). Resta **solo sull’API** (`communia-api` su Fly e, in locale, `.env` non committato). Mai `EXPO_PUBLIC_*`, mai nel client, mai nel repository. GitHub Actions **non** lo legge: i test API non chiamano OpenRouteService; `flyctl deploy` usa i secret già sull’app Fly, non un secret GitHub. Account ORS e `fly secrets set` per questa chiave: solo dopo conferma della persona (non in questa checklist da soli).
 
 ### 3. Expo / EAS (client web)
 
@@ -53,7 +56,7 @@ Repo → Settings → Secrets and variables → Actions:
 | `EXPO_TOKEN` | client | token Expo |
 | `EXPO_PUBLIC_API_URL` | client in CI | `https://communia-api.fly.dev` (senza slash finale) |
 
-`DATABASE_URL` e `COMMUNIA_BOOTSTRAP_SECRET` stanno **solo su Fly**, non in GitHub. `COMMUNIA_WEB_ORIGIN` idem.
+`DATABASE_URL`, `COMMUNIA_BOOTSTRAP_SECRET` e `OPENROUTESERVICE_API_KEY` stanno **solo su Fly**, non in GitHub. `COMMUNIA_WEB_ORIGIN` idem.
 
 Finché manca un pezzo, il push su `main` farà fallire il job di deploy (i test possono comunque passare).
 

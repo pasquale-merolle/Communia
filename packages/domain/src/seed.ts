@@ -8,6 +8,7 @@ const example = {
   photo: '',
   introSeen: true,
   example: true,
+  memberKind: 'persona' as const,
 };
 
 export const diary: DiaryEntry[] = [
@@ -155,6 +156,7 @@ export function seedBoard(): Persisted {
         joined: '2026-04-02T10:00:00.000Z',
         inviteCode: 'giulia-san-prospero',
         ...example,
+        memberKind: 'associazione',
       },
       {
         id: 'davide',
@@ -167,6 +169,7 @@ export function seedBoard(): Persisted {
         joined: '2026-03-20T10:00:00.000Z',
         inviteCode: 'davide-rodiano',
         ...example,
+        memberKind: 'impresa',
       },
       {
         id: 'adele',
@@ -179,6 +182,7 @@ export function seedBoard(): Persisted {
         joined: '2026-05-08T10:00:00.000Z',
         inviteCode: 'adele-vedegheto',
         ...example,
+        memberKind: 'gruppo',
       },
       {
         id: 'rosa',

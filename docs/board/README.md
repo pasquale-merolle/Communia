@@ -2,7 +2,7 @@
 
 Generato dagli agenti. **Non modificare questo file a mano.** I task si aggiornano nei file `us-*.md`. Contratto: [`2026-12-06-work-tracking.md`](../superpowers/specs/2026-12-06-work-tracking.md).
 
-Aggiornato: 6 dicembre 2026.
+Aggiornato: 7 dicembre 2026.
 
 **✅** = Done. **❌** = Won't Do. Gli altri stati restano senza icona.
 
@@ -118,23 +118,23 @@ Feed, dettaglio e nuovo avviso su `AppTemplate`.
 - **qa** — Ready for Dev — Principale, vuoto, rete; remoto dopo infra.
 - ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
 
-### Pagine · 03 Mappa — Ready for Dev
+### Pagine · 03 Mappa — In Review
 
 `/mappa` · [`us-03-mappa.md`](us-03-mappa.md)
 
-Mappa dei vicini, pin `goldenrod`, tab Mappa.
+Mappa OSM dei vicini (web, iOS, Android), pin con avatar e tipo di membro, percorso stradale, tab Mappa.
 
 **Criteri di accettazione**
 
-- Coppia mobile/desktop; pin piccoli; posizione aggiornabile
+- Coppia mobile/desktop; carta a larghezza colonna (desktop `2011:2243`); overlay CTA; copy posizione; pin avatar e colori tipo; tooltip hover / pannello click; percorso OSM; GPS preciso. Fuori: filtro annunci, arrotondamento GPS, form tipi.
 
 **Task**
 
-- ✅ **design** — Done — Telai mappa.
-- **frontend** — In Review — `app/mappa.tsx`. *Criteri:* pin `goldenrod`; tab Mappa.
-- **backend** — In Review — `PATCH /v1/people/me`.
-- **qa** — Ready for Dev — Mappa, pin, rete; remoto dopo infra.
-- ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+- ✅ **design** — Done — Spec e telai (overlay, tooltip/pannello, tipi). *Criteri:* `2026-12-07-mappa-design.md`.
+- **frontend** — In Review — OSM unica, overlay, pannello. *Criteri:* spec; pin avatar e tipo.
+- **backend** — In Review — `memberKind` e `GET /v1/routes`. *Criteri:* contratto v1; ORS lato API.
+- **qa** — In Review — Locale pass; tracciato OSM corretto al secondo giro. *Criteri:* remoto dopo infra.
+- **devops** — Ready for Test — Secret OpenRouteService in `docs/deploy.md`. *Criteri:* chiave non nel client; live attende conferma.
 
 ### Pagine · 04 Calendario — Ready for Dev
 

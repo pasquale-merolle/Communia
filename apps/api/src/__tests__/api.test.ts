@@ -95,10 +95,14 @@ describe('API v1 taglio', () => {
       }),
     });
     expect(created.status).toBe(201);
-    const session = (await json(created)) as { token: string; me: { name: string; introSeen: boolean; photo: string } };
+    const session = (await json(created)) as {
+      token: string;
+      me: { name: string; introSeen: boolean; photo: string; memberKind: string };
+    };
     expect(session.me.name).toBe('Pasquale');
     expect(session.me.introSeen).toBe(false);
     expect(session.me.photo).toBe('');
+    expect(session.me.memberKind).toBe('persona');
     expect(hashToken(session.token).length).toBe(64);
 
     const reuse = await app.request('/v1/session', {
@@ -130,6 +134,7 @@ describe('API v1 taglio', () => {
     const publicPeople = (await people.json()) as Record<string, unknown>[];
     expect(publicPeople).toHaveLength(1);
     expect(publicPeople[0]).not.toHaveProperty('introSeen');
+    expect(publicPeople[0]?.memberKind).toBe('persona');
     const exchanges = await app.request('/v1/exchanges', { headers });
     expect(await json(exchanges)).toEqual([]);
 
@@ -152,6 +157,14 @@ describe('API v1 taglio', () => {
     const still = (await json(ignoreFalse)) as { introSeen: boolean; photo: string };
     expect(still.introSeen).toBe(true);
     expect(still.photo).toBe('');
+
+    const ignoreKind = await app.request('/v1/people/me', {
+      method: 'PATCH',
+      headers: { ...headers, 'content-type': 'application/json' },
+      body: JSON.stringify({ memberKind: 'impresa' }),
+    });
+    const stillKind = (await json(ignoreKind)) as { memberKind: string };
+    expect(stillKind.memberKind).toBe('persona');
 
     const gone = await app.request('/v1/session', { method: 'DELETE', headers });
     expect(gone.status).toBe(204);

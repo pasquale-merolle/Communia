@@ -27,8 +27,27 @@ describe('map', () => {
         joined: 'j',
         photo: '',
         introSeen: false,
-      }).inviteCode,
-    ).toBe('');
+        memberKind: 'associazione',
+      }).memberKind,
+    ).toBe('associazione');
+    expect(
+      rowToPerson({
+        id: '1',
+        name: 'A',
+        place: 'B',
+        lat: 1,
+        lng: 2,
+        about: 'c',
+        reputation: 0,
+        feedbackCount: 0,
+        hoursGiven: 0,
+        hoursReceived: 0,
+        joined: 'j',
+        photo: '',
+        introSeen: false,
+        memberKind: 'sconosciuto',
+      }).memberKind,
+    ).toBe('persona');
     expect(
       rowToNotice({
         id: 'n',

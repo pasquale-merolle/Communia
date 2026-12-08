@@ -1,5 +1,7 @@
+export { CommunityMap } from '@/src/ui/organisms/CommunityMap';
 export { DataBanner, dataLine } from '@/src/ui/organisms/DataBanner';
 export { IntroFigure } from '@/src/ui/organisms/IntroFigure';
+export { MapPanel } from '@/src/ui/organisms/MapPanel';
 export { GuestPanel } from '@/src/ui/organisms/GuestPanel';
 export { HeaderPaper } from '@/src/ui/organisms/HeaderPaper';
 export { HeroDesktop, HeroFullBleed, HeroMobile } from '@/src/ui/organisms/Hero';

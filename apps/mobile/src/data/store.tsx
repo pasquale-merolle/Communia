@@ -12,6 +12,8 @@ import {
   type Intent,
   type Kind,
   type Persisted,
+  type CorpoPercorso,
+  type Percorsi,
   type Person,
   type PersonaSessione,
 } from '@communia/domain';
@@ -73,6 +75,7 @@ type CommunityApi = {
   clearMyPhoto: () => Promise<Result>;
   markIntroSeen: () => Promise<void>;
   setMyPoint: (point: { lat: number; lng: number } | null) => Promise<void>;
+  calcolaPercorso: (query: CorpoPercorso) => Promise<{ ok: true; routes: Percorsi } | { ok: false }>;
   addNotice: (input: NoticeInput) => Result;
   addEvent: (input: EventInput) => Result;
   sendMessage: (threadId: string, body: string) => void;
@@ -87,22 +90,13 @@ type CommunityApi = {
 
 const CommunityContext = createContext<CommunityApi | null>(null);
 
-function emptyPerson(me: {
-  id: string;
-  name: string;
-  place: string;
-  lat: number | null;
-  lng: number | null;
-  about: string;
-  photo: string;
-  reputation: number;
-  feedbackCount: number;
-  hoursGiven: number;
-  hoursReceived: number;
-  joined: string;
-  introSeen: boolean;
-}): Person {
-  return { ...me, inviteCode: '', example: false };
+function emptyPerson(me: PersonaSessione): Person {
+  return {
+    ...me,
+    memberKind: me.memberKind ?? 'persona',
+    inviteCode: '',
+    example: false,
+  };
 }
 
 function boardFromApi(snapshot: Bacheca, me: PersonaSessione): Persisted {
@@ -153,7 +147,14 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     let cancel = false;
     async function boot() {
       if (dataMode === 'locale') {
-        commit(loadLocal());
+        const loaded = loadLocal();
+        commit({
+          ...loaded,
+          people: loaded.people.map((person) => ({
+            ...person,
+            memberKind: person.memberKind ?? 'persona',
+          })),
+        });
         setReady(true);
         return;
       }
@@ -279,6 +280,7 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
           lng: input.lng,
           about,
           photo: '',
+          memberKind: 'persona',
           reputation: 0,
           feedbackCount: 0,
           hoursGiven: 0,
@@ -345,6 +347,15 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
           ...current,
           people: current.people.map((person) => (person.id === self.id ? nextPerson : person)),
         });
+      },
+      calcolaPercorso: async (query) => {
+        if (dataMode !== 'api') return { ok: false };
+        try {
+          const routes = await api.getRoutes(query);
+          return { ok: true, routes };
+        } catch {
+          return { ok: false };
+        }
       },
       setMyPoint: async (point) => {
         if (dataMode === 'api') {

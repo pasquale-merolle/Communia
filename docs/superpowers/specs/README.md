@@ -22,6 +22,9 @@ Il file Figma è l’unica fonte visiva. Le spec di questa cartella sono la lett
 6. **Dati delle schermate** — [`2026-12-05-backend-contratto.md`](2026-12-05-backend-contratto.md)  
    Che cosa ogni schermata legge e scrive. Gli endpoint sono in `docs/api/v1.md`.
 
+7. **Mappa** — [`2026-12-07-mappa-design.md`](2026-12-07-mappa-design.md)  
+   Overlay, pin avatar e tipo, tooltip/pannello, percorso, copy «posizione».
+
 File Figma: [Communia — sistema visivo (Copy)](https://www.figma.com/design/MAiPWb7RDOpLfy7fiCC0ui/Communia-%E2%80%94-sistema-visivo--Copy-) (`fileKey` `MAiPWb7RDOpLfy7fiCC0ui`, pagina `Schermate` `0:1`). Non usare `xTQ2z037njprYxEGbSCOrU`.
 
 Non è una schermata: **architettura degli agenti** — [`2026-12-03-agent-architecture-design.md`](2026-12-03-agent-architecture-design.md).

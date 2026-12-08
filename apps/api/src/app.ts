@@ -10,6 +10,7 @@ import {
   validaProfilo,
   validaPunto,
   webUrlPerInvito,
+  type CorpoPercorso,
 } from '@communia/domain';
 import { and, desc, eq, gt, isNull } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -28,6 +29,7 @@ import {
   rowToPerson,
   rowToThread,
 } from './map';
+import { calcolaPercorsiOrs, MESSAGGIO_PERCORSO } from './openRouteService';
 import { rateLimited } from './rateLimit';
 import * as schema from './schema';
 
@@ -39,6 +41,9 @@ export type AppOptions = {
   db: Db;
   bootstrapSecret: string;
   webOrigin: string;
+  openRouteServiceApiKey?: string;
+  fetchImpl?: typeof fetch;
+  routeTimeoutMs?: number;
 };
 
 async function seedEncyclopedia(db: Db) {
@@ -61,7 +66,8 @@ async function personById(db: Db, id: string) {
 }
 
 export function createApp(options: AppOptions) {
-  const { db, bootstrapSecret, webOrigin } = options;
+  const { db, bootstrapSecret, webOrigin, openRouteServiceApiKey = '', fetchImpl, routeTimeoutMs } =
+    options;
   const app = new Hono<{ Variables: Variables }>();
 
   app.use(
@@ -189,6 +195,7 @@ export function createApp(options: AppOptions) {
       joined: now,
       photo: '',
       introSeen: false,
+      memberKind: 'persona',
     });
     await db
       .update(schema.invites)
@@ -268,7 +275,14 @@ export function createApp(options: AppOptions) {
       const point = validaPunto(patch.lat === undefined ? current.lat : patch.lat, patch.lng === undefined ? current.lng : patch.lng);
       if (!point.ok) return fail(c, 422, 'invalid', point.reason);
     }
-    const next = applyPatchPersona(current, patch);
+    const next = applyPatchPersona(current, {
+      place: patch.place,
+      about: patch.about,
+      lat: patch.lat,
+      lng: patch.lng,
+      photo: patch.photo,
+      introSeen: patch.introSeen,
+    });
     await db
       .update(schema.people)
       .set({
@@ -278,9 +292,42 @@ export function createApp(options: AppOptions) {
         lng: next.lng,
         photo: next.photo,
         introSeen: next.introSeen,
+        memberKind: next.memberKind,
       })
       .where(eq(schema.people.id, current.id));
     return c.json(toPersonaSessione(next));
+  });
+
+  app.get('/v1/routes', async (c) => {
+    const query = c.req.query();
+    const coords: CorpoPercorso = {
+      fromLat: Number(query.fromLat),
+      fromLng: Number(query.fromLng),
+      toLat: Number(query.toLat),
+      toLng: Number(query.toLng),
+    };
+    const from = validaPunto(coords.fromLat, coords.fromLng);
+    const to = validaPunto(coords.toLat, coords.toLng);
+    if (
+      !Number.isFinite(coords.fromLat) ||
+      !Number.isFinite(coords.fromLng) ||
+      !Number.isFinite(coords.toLat) ||
+      !Number.isFinite(coords.toLng) ||
+      !from.ok ||
+      !to.ok
+    ) {
+      const reason = !from.ok ? from.reason : !to.ok ? to.reason : messaggi.paese;
+      return fail(c, 422, 'invalid', reason);
+    }
+    const percorsi = await calcolaPercorsiOrs(coords, {
+      apiKey: openRouteServiceApiKey,
+      fetchImpl,
+      timeoutMs: routeTimeoutMs,
+    });
+    if (!percorsi) {
+      return fail(c, 503, 'unavailable', MESSAGGIO_PERCORSO);
+    }
+    return c.json(percorsi);
   });
 
   app.get('/v1/people', async (c) => {

@@ -37,7 +37,7 @@ function Annuncio() {
   const mine = author?.id === me.id;
   const here = asPoint(me);
   const there = author ? asPoint(author) : null;
-  const distance = mine ? 'sei tu' : here && there ? formatDistance(distanceKm(here, there)) : 'punto non messo';
+  const distance = mine ? 'sei tu' : here && there ? formatDistance(distanceKm(here, there)) : 'posizione non messa';
   const saldo = author ? author.hoursGiven - author.hoursReceived : 0;
   const hasPlace = author?.lat != null && author?.lng != null;
 

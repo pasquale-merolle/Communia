@@ -1,6 +1,11 @@
-import type { Alert, CommunityEvent, Exchange, Message, Notice, Person, Thread } from '@communia/domain';
+import type { Alert, CommunityEvent, Exchange, MemberKind, Message, Notice, Person, Thread } from '@communia/domain';
+import { memberKindValues } from '@communia/domain';
 
 import * as t from './schema';
+
+function toMemberKind(value: string): MemberKind {
+  return (memberKindValues as readonly string[]).includes(value) ? (value as MemberKind) : 'persona';
+}
 
 export function rowToPerson(row: typeof t.people.$inferSelect): Person {
   return {
@@ -11,6 +16,7 @@ export function rowToPerson(row: typeof t.people.$inferSelect): Person {
     lng: row.lng,
     about: row.about,
     photo: row.photo,
+    memberKind: toMemberKind(row.memberKind),
     reputation: row.reputation,
     feedbackCount: row.feedbackCount,
     hoursGiven: row.hoursGiven,

@@ -12,8 +12,10 @@ create table if not exists people (
   hours_received double precision not null default 0,
   joined text not null,
   photo text not null default '',
-  intro_seen boolean not null default false
+  intro_seen boolean not null default false,
+  member_kind text not null default 'persona'
 );
+alter table people add column if not exists member_kind text not null default 'persona';
 create table if not exists notices (
   id text primary key,
   author_id text not null,

@@ -39,6 +39,15 @@ describe('client HTTP', () => {
         if (String(url).endsWith('/v1/people/me')) {
           return new Response(JSON.stringify({ id: '1', introSeen: true }), { status: 200 });
         }
+        if (String(url).includes('/v1/routes')) {
+          return new Response(
+            JSON.stringify({
+              foot: { profile: 'foot', meters: 1400, seconds: 1080, geometry: [[44.34, 11.07], [44.35, 11.08]] },
+              driving: { profile: 'driving', meters: 1800, seconds: 360, geometry: [[44.34, 11.07], [44.35, 11.08]] },
+            }),
+            { status: 200 },
+          );
+        }
         if (String(url).endsWith('/v1/board')) {
           return new Response(
             JSON.stringify({
@@ -72,6 +81,15 @@ describe('client HTTP', () => {
     await expect(api.getSession()).resolves.toMatchObject({ me: { id: '1' } });
     await expect(api.patchMe({ introSeen: true })).resolves.toMatchObject({ introSeen: true });
     await expect(api.getBoard()).resolves.toMatchObject({ notices: [] });
+    await expect(
+      api.getRoutes({ fromLat: 44.34, fromLng: 11.07, toLat: 44.35, toLng: 11.08 }),
+    ).resolves.toMatchObject({
+      foot: { profile: 'foot', geometry: [[44.34, 11.07], [44.35, 11.08]] },
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/v1/routes?fromLat=44.34'),
+      expect.objectContaining({ headers: expect.any(Headers) }),
+    );
     await expect(api.deleteSession()).resolves.toBeUndefined();
   });
 

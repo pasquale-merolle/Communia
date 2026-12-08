@@ -31,6 +31,7 @@ export type PersonaPubblica = Pick<
   | 'lng'
   | 'about'
   | 'photo'
+  | 'memberKind'
   | 'reputation'
   | 'feedbackCount'
   | 'hoursGiven'
@@ -142,6 +143,27 @@ export type CorpoPatchPersona = {
   introSeen?: boolean;
 };
 
+export type ProfiloPercorso = 'foot' | 'driving';
+
+export type TracciaPercorso = {
+  profile: ProfiloPercorso;
+  meters: number;
+  seconds: number;
+  geometry: [number, number][];
+};
+
+export type Percorsi = {
+  foot: TracciaPercorso | null;
+  driving: TracciaPercorso | null;
+};
+
+export type CorpoPercorso = {
+  fromLat: number;
+  fromLng: number;
+  toLat: number;
+  toLng: number;
+};
+
 export type CorpoAnnuncio = {
   intent: Intent;
   kind: Kind;
@@ -209,6 +231,7 @@ export type FormaOperazione = {
   segnaThreadLetto: { body: null; response: null };
   concludiScambio: { body: CorpoScambio; response: Exchange };
   emettiInvitoBootstrap: { body: CorpoBootstrap; response: InvitoBootstrap };
+  calcolaPercorso: { body: CorpoPercorso; response: Percorsi };
 };
 
 type VoceCatalogo = {
@@ -257,6 +280,7 @@ export const operazioni = {
     public: true,
     client: false,
   },
+  calcolaPercorso: { method: 'GET', path: '/v1/routes', public: false, client: true },
 } as const satisfies Catalogo;
 
 export type NomeOperazione = keyof typeof operazioni;
@@ -326,9 +350,9 @@ export const rotte = {
     scrive: ['creaAnnuncio'],
   },
   '/mappa': {
-    legge: ['leggiPersone'],
+    legge: ['leggiPersone', 'calcolaPercorso'],
     scrive: ['aggiornaMe'],
-    nota: 'Il PATCH manda il punto.',
+    nota: 'Il PATCH manda la posizione. GET /v1/routes calcola piedi e auto.',
   },
   '/calendario': {
     legge: ['leggiEventi'],

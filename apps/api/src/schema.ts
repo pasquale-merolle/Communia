@@ -20,6 +20,7 @@ export const people = pgTable('people', {
   joined: text('joined').notNull(),
   photo: text('photo').notNull().default(''),
   introSeen: boolean('intro_seen').notNull().default(false),
+  memberKind: text('member_kind').notNull().default('persona'),
 });
 
 export const notices = pgTable('notices', {

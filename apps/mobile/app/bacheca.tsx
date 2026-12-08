@@ -99,12 +99,12 @@ function Bacheca() {
           const mine = asPoint(me);
           const theirs = author ? asPoint(author) : null;
           const distance = !author
-            ? 'punto non messo'
+            ? 'posizione non messa'
             : author.id === me.id
               ? 'sei tu'
               : mine && theirs
                 ? formatDistance(distanceKm(mine, theirs))
-                : 'punto non messo';
+                : 'posizione non messa';
           return (
             <View key={notice.id} className="lg:w-[48%]">
               <NoticeCard

@@ -18,7 +18,12 @@ if (!databaseUrl) {
 const client = postgres(databaseUrl, { max: 4, prepare: false });
 await client.unsafe(ddl);
 const db = drizzle(client, { schema });
-const app = createApp({ db, bootstrapSecret, webOrigin });
+const app = createApp({
+  db,
+  bootstrapSecret,
+  webOrigin,
+  openRouteServiceApiKey: process.env.OPENROUTESERVICE_API_KEY ?? '',
+});
 
 export default {
   port,

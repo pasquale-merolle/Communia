@@ -1,4 +1,4 @@
-import type { Category, Intent, Kind } from './types';
+import type { Category, Intent, Kind, MemberKind } from './types';
 
 export const intentLabel: Record<Intent, string> = {
   offro: 'Offro',
@@ -22,6 +22,14 @@ export const categoryLabel: Record<Category, string> = {
   compagnia: 'Compagnia',
 };
 
+export const memberKindLabel: Record<MemberKind, string> = {
+  persona: 'Persona',
+  associazione: 'Associazione',
+  impresa: 'Impresa',
+  gruppo: 'Gruppo',
+};
+
+export const memberKinds = Object.keys(memberKindLabel) as MemberKind[];
 export const categories = Object.keys(categoryLabel) as Category[];
 export const kinds = Object.keys(kindLabel) as Kind[];
 export const intents = Object.keys(intentLabel) as Intent[];

@@ -5,6 +5,8 @@ import {
   type CorpoCreaSessione,
   type CorpoErrore,
   type CorpoPatchPersona,
+  type CorpoPercorso,
+  type Percorsi,
   type PersonaSessione,
   type SessioneAperta,
 } from '@communia/domain';
@@ -63,4 +65,13 @@ export const api = {
   patchMe: (body: CorpoPatchPersona) =>
     request<PersonaSessione>('/v1/people/me', { method: 'PATCH', body: JSON.stringify(body) }),
   getBoard: () => request<Bacheca>('/v1/board'),
+  getRoutes: (query: CorpoPercorso) => {
+    const params = new URLSearchParams({
+      fromLat: String(query.fromLat),
+      fromLng: String(query.fromLng),
+      toLat: String(query.toLat),
+      toLng: String(query.toLng),
+    });
+    return request<Percorsi>(`/v1/routes?${params.toString()}`);
+  },
 };

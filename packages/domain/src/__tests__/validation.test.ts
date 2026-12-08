@@ -20,6 +20,7 @@ const person: Person = {
   lng: 11.0,
   about: 'Orto',
   photo: 'x',
+  memberKind: 'persona',
   reputation: 5,
   feedbackCount: 1,
   hoursGiven: 2,
@@ -88,6 +89,10 @@ describe('persona', () => {
   it('la foto non cambia introSeen; il seme è già visto', () => {
     expect(applyPatchPersona(person, { photo: 'y' }).introSeen).toBe(false);
     expect(seedBoard().people.every((item) => item.introSeen)).toBe(true);
+  });
+  it('il seme ha i quattro tipi di membro', () => {
+    const kinds = new Set(seedBoard().people.map((item) => item.memberKind));
+    expect([...kinds].sort()).toEqual(['associazione', 'gruppo', 'impresa', 'persona']);
   });
 });
 

@@ -4,7 +4,7 @@ import type { Context } from 'hono';
 
 export function fail(
   c: Context,
-  status: 401 | 403 | 404 | 422 | 429 | 500,
+  status: 401 | 403 | 404 | 422 | 429 | 500 | 503,
   code: CodiceErrore,
   message: string,
 ) {

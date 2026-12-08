@@ -1,5 +1,6 @@
 export type Intent = 'offro' | 'cerco';
 export type Kind = 'dono' | 'scambio' | 'prestito' | 'banca';
+export type MemberKind = 'persona' | 'associazione' | 'impresa' | 'gruppo';
 export type Category =
   | 'cibo'
   | 'lavoro'
@@ -17,6 +18,7 @@ export type Person = {
   lng: number | null;
   about: string;
   photo: string;
+  memberKind: MemberKind;
   reputation: number;
   feedbackCount: number;
   hoursGiven: number;
