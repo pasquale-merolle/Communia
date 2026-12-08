@@ -1,6 +1,7 @@
 ---
 name: communia-qa
 description: Use when Communia work needs tests, lint, typecheck, or a check against the approved spec before it is called done.
+disable-model-invocation: true
 ---
 
 # QA di Communia

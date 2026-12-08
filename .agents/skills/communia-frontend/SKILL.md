@@ -1,6 +1,7 @@
 ---
 name: communia-frontend
 description: Use when implementing an approved Communia screen or client behavior in the Expo app, including routes, NativeWind, Type atoms, and later Figma Code Connect.
+disable-model-invocation: true
 ---
 
 # Frontend di Communia
@@ -13,7 +14,7 @@ Implementa una spec già approvata. Se il cambiamento si vede e la spec non c'è
 2. `docs/superpowers/specs/2026-12-05-atomic-design.md` — pezzi, `Type/*`, cartelle, tabella Figma → `src/ui/…`
 3. Spec visiva, navigazione e introduzione solo per foto, testi e tab.
 4. I dati non si inventano qui: `docs/superpowers/specs/2026-12-05-backend-contratto.md`.
-5. `.agents/skills/expo-overview/SKILL.md` e, per le rotte, `expo-router`.
+5. Solo le skill Expo nominate nel prompt. Se non ne nomina: `expo-router` quando cambi le rotte. Non aprire `expo-overview` né le altre cartelle in `.agents/skills/`.
 6. Major `expo` in `package.json` → `https://docs.expo.dev/versions/v<major>.0.0/`.
 
 ## Dove scrivere

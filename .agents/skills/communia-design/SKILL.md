@@ -1,6 +1,7 @@
 ---
 name: communia-design
 description: Use when a Communia request changes screens, layout, visual states, Italian copy, Carta e collina, or Type atoms.
+disable-model-invocation: true
 ---
 
 # Design di Communia

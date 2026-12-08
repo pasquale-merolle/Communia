@@ -1,6 +1,7 @@
 ---
 name: communia-devops
 description: Use when changing how Communia is built or deployed, including EAS, GitHub Actions, Fly.io, Docker, or secrets.
+disable-model-invocation: true
 ---
 
 # DevOps di Communia
@@ -9,12 +10,15 @@ Due deploy: EAS Hosting per `apps/mobile`, Fly.io per `apps/api`.
 
 ## Leggi prima
 
-`.agents/skills/expo-overview/SKILL.md`, poi la skill del obiettivo:
+Solo la skill che l’orchestratore nomina, fra queste:
 
 - `.agents/skills/eas-workflows/SKILL.md`
 - `.agents/skills/eas-update/SKILL.md`
 - `.agents/skills/eas-hosting/SKILL.md`
 - `.agents/skills/eas-app-stores/SKILL.md`
+- `.agents/skills/expo-dev-client/SKILL.md`
+
+Non leggere `expo-overview` e non cercare skill Expo che non sono in questa lista.
 
 Il contratto di stack è `docs/superpowers/specs/2026-12-03-agent-architecture-design.md`.
 

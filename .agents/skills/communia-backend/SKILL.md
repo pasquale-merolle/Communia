@@ -1,6 +1,7 @@
 ---
 name: communia-backend
 description: Use when changing Communia use cases, persistence, Supabase, or the HTTP contract for the API.
+disable-model-invocation: true
 ---
 
 # Backend di Communia
