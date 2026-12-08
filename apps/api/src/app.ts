@@ -10,7 +10,12 @@ import {
   validaProfilo,
   validaPunto,
   webUrlPerInvito,
+  confermareScambio,
+  messaggiScambio,
+  proporreScambio,
+  ritirareScambio,
   type CorpoPercorso,
+  type CorpoScambio,
 } from '@communia/domain';
 import { and, desc, eq, gt, isNull } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -63,6 +68,21 @@ async function seedEncyclopedia(db: Db) {
 async function personById(db: Db, id: string) {
   const rows = await db.select().from(schema.people).where(eq(schema.people.id, id)).limit(1);
   return rows[0] ? rowToPerson(rows[0]) : null;
+}
+
+async function insertAvvisoScambio(
+  db: Db,
+  avviso: { userId: string; body: string; href: string },
+  at: string,
+) {
+  await db.insert(schema.alerts).values({
+    id: newId('avviso'),
+    userId: avviso.userId,
+    at,
+    read: false,
+    body: avviso.body,
+    href: avviso.href,
+  });
 }
 
 export function createApp(options: AppOptions) {
@@ -338,6 +358,131 @@ export function createApp(options: AppOptions) {
   app.get('/v1/exchanges', async (c) => {
     const rows = await db.select().from(schema.exchanges);
     return c.json(rows.map(rowToExchange));
+  });
+
+  app.post('/v1/exchanges', async (c) => {
+    const personId = c.get('personId');
+    const payload = (await c.req.json()) as CorpoScambio;
+    const [peopleRows, noticeRows, exchangeRows] = await Promise.all([
+      db.select().from(schema.people),
+      db.select().from(schema.notices),
+      db.select().from(schema.exchanges),
+    ]);
+    const now = new Date().toISOString();
+    const esito = proporreScambio(
+      {
+        people: peopleRows.map(rowToPerson),
+        notices: noticeRows.map(rowToNotice),
+        exchanges: exchangeRows.map(rowToExchange),
+      },
+      {
+        selfId: personId,
+        otherId: payload.otherId ?? '',
+        kind: payload.kind,
+        summary: payload.summary ?? '',
+        score: payload.score,
+        hours: payload.hours ?? '',
+        giver: payload.giver,
+        noticeId: payload.noticeId,
+      },
+      { exchangeId: newId('scambio'), at: now },
+    );
+    if (!esito.ok) return fail(c, 422, 'invalid', esito.reason);
+    const { exchange, avviso } = esito;
+    await db.insert(schema.exchanges).values({
+      id: exchange.id,
+      at: exchange.at,
+      kind: exchange.kind,
+      summary: exchange.summary,
+      participantIds: [...exchange.participantIds],
+      hours: exchange.hours,
+      giverId: exchange.giverId,
+      status: exchange.status,
+      noticeId: exchange.noticeId,
+      proposedBy: exchange.proposedBy,
+      score: exchange.score,
+    });
+    await insertAvvisoScambio(db, avviso, now);
+    return c.json(exchange, 201);
+  });
+
+  app.post('/v1/exchanges/:id/confirm', async (c) => {
+    const personId = c.get('personId');
+    const exchangeId = c.req.param('id');
+    const rows = await db.select().from(schema.exchanges).where(eq(schema.exchanges.id, exchangeId)).limit(1);
+    const row = rows[0];
+    if (!row || !row.participantIds.includes(personId)) {
+      return fail(c, 404, 'not_found', messaggiScambio.scambioNonTrovato);
+    }
+    const exchange = rowToExchange(row);
+    const [peopleRows, noticeRows] = await Promise.all([
+      db.select().from(schema.people),
+      db.select().from(schema.notices),
+    ]);
+    const esito = confermareScambio(
+      {
+        people: peopleRows.map(rowToPerson),
+        notices: noticeRows.map(rowToNotice),
+      },
+      exchange,
+      personId,
+    );
+    if (!esito.ok) return fail(c, 422, 'invalid', esito.reason);
+    const now = new Date().toISOString();
+    await db
+      .update(schema.exchanges)
+      .set({ status: 'confermato' })
+      .where(eq(schema.exchanges.id, exchangeId));
+    for (const person of esito.people) {
+      const prev = peopleRows.find((item) => item.id === person.id);
+      if (!prev) continue;
+      if (
+        prev.reputation === person.reputation &&
+        prev.feedbackCount === person.feedbackCount &&
+        prev.hoursGiven === person.hoursGiven &&
+        prev.hoursReceived === person.hoursReceived
+      ) {
+        continue;
+      }
+      await db
+        .update(schema.people)
+        .set({
+          reputation: person.reputation,
+          feedbackCount: person.feedbackCount,
+          hoursGiven: person.hoursGiven,
+          hoursReceived: person.hoursReceived,
+        })
+        .where(eq(schema.people.id, person.id));
+    }
+    for (const notice of esito.notices) {
+      const prev = noticeRows.find((item) => item.id === notice.id);
+      if (prev && rowToNotice(prev).status !== notice.status) {
+        await db
+          .update(schema.notices)
+          .set({ status: notice.status })
+          .where(eq(schema.notices.id, notice.id));
+      }
+    }
+    await insertAvvisoScambio(db, esito.avviso, now);
+    return c.json(esito.exchange);
+  });
+
+  app.post('/v1/exchanges/:id/withdraw', async (c) => {
+    const personId = c.get('personId');
+    const exchangeId = c.req.param('id');
+    const rows = await db.select().from(schema.exchanges).where(eq(schema.exchanges.id, exchangeId)).limit(1);
+    const row = rows[0];
+    if (!row || !row.participantIds.includes(personId)) {
+      return fail(c, 404, 'not_found', messaggiScambio.scambioNonTrovato);
+    }
+    const actor = await personById(db, personId);
+    if (!actor) return fail(c, 404, 'not_found', messaggiScambio.scambioNonTrovato);
+    const esito = ritirareScambio(rowToExchange(row), personId, actor.name);
+    if (!esito.ok) return fail(c, 422, 'invalid', esito.reason);
+    const now = new Date().toISOString();
+    await db.delete(schema.exchanges).where(eq(schema.exchanges.id, exchangeId));
+    await insertAvvisoScambio(db, esito.avviso, now);
+    return c.body(null, 204);
   });
 
   app.get('/v1/board', async (c) => {

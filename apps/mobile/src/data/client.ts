@@ -6,6 +6,8 @@ import {
   type CorpoErrore,
   type CorpoPatchPersona,
   type CorpoPercorso,
+  type CorpoScambio,
+  type Exchange,
   type Percorsi,
   type PersonaSessione,
   type SessioneAperta,
@@ -65,6 +67,12 @@ export const api = {
   patchMe: (body: CorpoPatchPersona) =>
     request<PersonaSessione>('/v1/people/me', { method: 'PATCH', body: JSON.stringify(body) }),
   getBoard: () => request<Bacheca>('/v1/board'),
+  proposeExchange: (body: CorpoScambio) =>
+    request<Exchange>('/v1/exchanges', { method: 'POST', body: JSON.stringify(body) }),
+  confirmExchange: (id: string) =>
+    request<Exchange>(`/v1/exchanges/${encodeURIComponent(id)}/confirm`, { method: 'POST' }),
+  withdrawExchange: (id: string) =>
+    request<void>(`/v1/exchanges/${encodeURIComponent(id)}/withdraw`, { method: 'POST' }),
   getRoutes: (query: CorpoPercorso) => {
     const params = new URLSearchParams({
       fromLat: String(query.fromLat),

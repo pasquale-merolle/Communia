@@ -63,6 +63,45 @@ describe('client HTTP', () => {
             { status: 200 },
           );
         }
+        if (String(url).endsWith('/v1/exchanges') && init?.method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              id: 'scambio-1',
+              at: '2026-01-01',
+              kind: 'dono',
+              summary: 'ok',
+              participantIds: ['1', '2'],
+              hours: null,
+              giverId: null,
+              status: 'attesa',
+              noticeId: null,
+              proposedBy: '1',
+              score: 5,
+            }),
+            { status: 201 },
+          );
+        }
+        if (String(url).includes('/v1/exchanges/') && String(url).endsWith('/confirm') && init?.method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              id: 'scambio-1',
+              at: '2026-01-01',
+              kind: 'dono',
+              summary: 'ok',
+              participantIds: ['1', '2'],
+              hours: null,
+              giverId: null,
+              status: 'confermato',
+              noticeId: null,
+              proposedBy: '1',
+              score: 5,
+            }),
+            { status: 200 },
+          );
+        }
+        if (String(url).includes('/v1/exchanges/') && String(url).endsWith('/withdraw') && init?.method === 'POST') {
+          return new Response(null, { status: 204 });
+        }
         return new Response(JSON.stringify({ error: { code: 'not_found', message: 'x' } }), { status: 404 });
       }),
     );
@@ -91,6 +130,18 @@ describe('client HTTP', () => {
       expect.objectContaining({ headers: expect.any(Headers) }),
     );
     await expect(api.deleteSession()).resolves.toBeUndefined();
+    await expect(
+      api.proposeExchange({
+        otherId: '2',
+        kind: 'dono',
+        summary: 'ok',
+        score: 5,
+        hours: '',
+        giver: 'io',
+      }),
+    ).resolves.toMatchObject({ status: 'attesa' });
+    await expect(api.confirmExchange('scambio-1')).resolves.toMatchObject({ status: 'confermato' });
+    await expect(api.withdrawExchange('scambio-1')).resolves.toBeUndefined();
   });
 
   it('parse di errore non JSON', async () => {

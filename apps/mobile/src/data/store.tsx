@@ -1,12 +1,17 @@
 import {
+  confermareScambio,
   messaggi,
-  parseHours,
+  normalizzaAnnuncio,
+  normalizzaScambio,
+  proporreScambio,
+  ritirareScambio,
   seedBoard,
   slug,
   uid,
   validaIngresso,
   validaProfilo,
   type Alert,
+  type AvvisoScambio,
   type Bacheca,
   type Category,
   type Intent,
@@ -55,6 +60,7 @@ export type ExchangeInput = {
   score: number;
   hours: string;
   giver: 'io' | 'altra';
+  noticeId?: string | null;
 };
 
 export type Result = { ok: true; id?: string } | { ok: false; reason: string };
@@ -80,7 +86,9 @@ type CommunityApi = {
   addEvent: (input: EventInput) => Result;
   sendMessage: (threadId: string, body: string) => void;
   openThread: (otherId: string, noticeId?: string) => string | null;
-  completeExchange: (input: ExchangeInput) => Result;
+  proposeExchange: (input: ExchangeInput) => Promise<Result>;
+  confirmExchange: (exchangeId: string) => Promise<Result>;
+  withdrawExchange: (exchangeId: string) => Promise<Result>;
   markAlert: (id: string) => void;
   markThreadRead: (threadId: string) => void;
   reset: () => void;
@@ -99,9 +107,22 @@ function emptyPerson(me: PersonaSessione): Person {
   };
 }
 
+function alertFromAvviso(avviso: AvvisoScambio, at: string): Alert {
+  return {
+    id: uid('avviso'),
+    userId: avviso.userId,
+    at,
+    read: false,
+    body: avviso.body,
+    href: avviso.href,
+  };
+}
+
 function boardFromApi(snapshot: Bacheca, me: PersonaSessione): Persisted {
   return {
     ...snapshot,
+    notices: snapshot.notices.map(normalizzaAnnuncio),
+    exchanges: snapshot.exchanges.map((exchange) => normalizzaScambio(exchange)),
     people: snapshot.people.map((person) =>
       emptyPerson({
         ...person,
@@ -398,6 +419,7 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
           title,
           body,
           at: new Date().toISOString(),
+          status: 'aperto' as const,
         };
         commit({ ...current, notices: [notice, ...current.notices] });
         return { ok: true, id: notice.id };
@@ -485,69 +507,104 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
           alerts: alert ? [alert, ...current.alerts] : current.alerts,
         });
       },
-      completeExchange: (input) => {
+      proposeExchange: async (input) => {
         const current = boardRef.current;
-        const self = current.people.find((person) => person.id === current.sessionUserId);
-        const other = current.people.find((person) => person.id === input.otherId);
-        if (!self || !other || self.id === other.id) {
-          return { ok: false, reason: 'Scegli l’altra persona.' };
+        const selfId = current.sessionUserId;
+        if (!selfId) return { ok: false, reason: messaggi.nessuno };
+        if (dataMode === 'api') {
+          try {
+            await api.proposeExchange({
+              otherId: input.otherId,
+              kind: input.kind,
+              summary: input.summary,
+              score: input.score,
+              hours: input.hours,
+              giver: input.giver,
+              noticeId: input.noticeId ?? undefined,
+            });
+            await loadFromApi();
+            return { ok: true };
+          } catch (error) {
+            return { ok: false, reason: error instanceof ApiError ? error.message : messaggi.rete };
+          }
         }
-        const summary = input.summary.trim();
-        if (summary.length < 3) return { ok: false, reason: 'Scrivi che cosa è successo.' };
-        if (input.score < 1 || input.score > 5) return { ok: false, reason: 'Scegli un feedback da 1 a 5.' };
-        let hours: number | null = null;
-        if (input.kind === 'banca') {
-          hours = parseHours(input.hours);
-          if (hours == null) return { ok: false, reason: 'Scrivi le ore, per esempio 2 o 1,5.' };
-        }
-        const giverId = input.kind === 'banca' ? (input.giver === 'io' ? self.id : other.id) : null;
-        const meGiven = giverId === self.id ? hours ?? 0 : 0;
-        const meReceived = giverId === other.id ? hours ?? 0 : 0;
-        const otherGiven = giverId === other.id ? hours ?? 0 : 0;
-        const otherReceived = giverId === self.id ? hours ?? 0 : 0;
-        const nextCount = other.feedbackCount + 1;
-        const nextReputation =
-          Math.round((((other.reputation * other.feedbackCount + input.score) / nextCount) * 100)) / 100;
-        const exchange = {
-          id: uid('scambio'),
-          at: new Date().toISOString(),
-          kind: input.kind,
-          summary,
-          participantIds: [self.id, other.id] as [string, string],
-          hours,
-          giverId,
-        };
-        const alert: Alert = {
-          id: uid('avviso'),
-          userId: other.id,
-          at: exchange.at,
-          read: false,
-          body: `${self.name} ha segnato uno scambio concluso.`,
-          href: '/profilo',
-        };
+        const esito = proporreScambio(
+          {
+            people: current.people,
+            notices: current.notices,
+            exchanges: current.exchanges,
+          },
+          {
+            selfId,
+            otherId: input.otherId,
+            kind: input.kind,
+            summary: input.summary,
+            score: input.score,
+            hours: input.hours,
+            giver: input.giver,
+            noticeId: input.noticeId ?? null,
+          },
+          { exchangeId: uid('scambio'), at: new Date().toISOString() },
+        );
+        if (!esito.ok) return esito;
         commit({
           ...current,
-          exchanges: [...current.exchanges, exchange],
-          alerts: [alert, ...current.alerts],
-          people: current.people.map((person) => {
-            if (person.id === other.id) {
-              return {
-                ...person,
-                reputation: nextReputation,
-                feedbackCount: nextCount,
-                hoursGiven: person.hoursGiven + otherGiven,
-                hoursReceived: person.hoursReceived + otherReceived,
-              };
-            }
-            if (person.id === self.id) {
-              return {
-                ...person,
-                hoursGiven: person.hoursGiven + meGiven,
-                hoursReceived: person.hoursReceived + meReceived,
-              };
-            }
-            return person;
-          }),
+          exchanges: [...current.exchanges, esito.exchange],
+          alerts: [alertFromAvviso(esito.avviso, esito.exchange.at), ...current.alerts],
+        });
+        return { ok: true };
+      },
+      confirmExchange: async (exchangeId) => {
+        const current = boardRef.current;
+        const selfId = current.sessionUserId;
+        if (!selfId) return { ok: false, reason: messaggi.nessuno };
+        if (dataMode === 'api') {
+          try {
+            await api.confirmExchange(exchangeId);
+            await loadFromApi();
+            return { ok: true };
+          } catch (error) {
+            return { ok: false, reason: error instanceof ApiError ? error.message : messaggi.rete };
+          }
+        }
+        const exchange = current.exchanges.find((item) => item.id === exchangeId);
+        if (!exchange) return { ok: false, reason: messaggi.nessuno };
+        const esito = confermareScambio(
+          { people: current.people, notices: current.notices },
+          exchange,
+          selfId,
+        );
+        if (!esito.ok) return esito;
+        commit({
+          ...current,
+          exchanges: current.exchanges.map((item) => (item.id === exchangeId ? esito.exchange : item)),
+          people: esito.people,
+          notices: esito.notices,
+          alerts: [alertFromAvviso(esito.avviso, new Date().toISOString()), ...current.alerts],
+        });
+        return { ok: true };
+      },
+      withdrawExchange: async (exchangeId) => {
+        const current = boardRef.current;
+        const self = current.people.find((person) => person.id === current.sessionUserId);
+        if (!self) return { ok: false, reason: messaggi.nessuno };
+        if (dataMode === 'api') {
+          try {
+            await api.withdrawExchange(exchangeId);
+            await loadFromApi();
+            return { ok: true };
+          } catch (error) {
+            return { ok: false, reason: error instanceof ApiError ? error.message : messaggi.rete };
+          }
+        }
+        const exchange = current.exchanges.find((item) => item.id === exchangeId);
+        if (!exchange) return { ok: false, reason: messaggi.nessuno };
+        const esito = ritirareScambio(exchange, self.id, self.name);
+        if (!esito.ok) return esito;
+        commit({
+          ...current,
+          exchanges: current.exchanges.filter((item) => item.id !== exchangeId),
+          alerts: [alertFromAvviso(esito.avviso, new Date().toISOString()), ...current.alerts],
         });
         return { ok: true };
       },

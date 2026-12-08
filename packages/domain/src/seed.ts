@@ -1,4 +1,5 @@
-import type { DiaryEntry, Persisted } from './types';
+import { normalizzaAnnuncio } from './scambi';
+import type { DiaryEntry, Notice, Persisted } from './types';
 
 const example = {
   reputation: 5,
@@ -379,7 +380,15 @@ export function seedBoard(): Persisted {
         body: 'In bottega a Rodiano aggiusto sedie, cardini e piccoli telai. In cambio mi va bene un vasetto, del miele o un’ora di mano quando serve spostare un’asse.',
         at: '2026-11-10T09:40:00+01:00',
       },
-    ],
+    ].map((notice) =>
+      normalizzaAnnuncio({
+        ...notice,
+        intent: notice.intent as Notice['intent'],
+        kind: notice.kind as Notice['kind'],
+        category: notice.category as Notice['category'],
+        status: 'aperto',
+      }),
+    ),
     threads: [
       {
         id: 't-giulia',
@@ -476,6 +485,10 @@ export function seedBoard(): Persisted {
         participantIds: ['marta', 'davide'],
         hours: null,
         giverId: null,
+        status: 'confermato',
+        noticeId: null,
+        proposedBy: 'marta',
+        score: 4,
       },
       {
         id: 'x-sega',
@@ -485,6 +498,10 @@ export function seedBoard(): Persisted {
         participantIds: ['marta', 'davide'],
         hours: null,
         giverId: null,
+        status: 'confermato',
+        noticeId: null,
+        proposedBy: 'marta',
+        score: 5,
       },
       {
         id: 'x-farina',
@@ -494,6 +511,10 @@ export function seedBoard(): Persisted {
         participantIds: ['elena', 'adele'],
         hours: null,
         giverId: null,
+        status: 'confermato',
+        noticeId: null,
+        proposedBy: 'elena',
+        score: 5,
       },
       {
         id: 'x-legna',
@@ -503,6 +524,10 @@ export function seedBoard(): Persisted {
         participantIds: ['luigi', 'rosa'],
         hours: 2,
         giverId: 'luigi',
+        status: 'confermato',
+        noticeId: null,
+        proposedBy: 'luigi',
+        score: 5,
       },
       {
         id: 'x-potatura',
@@ -512,6 +537,10 @@ export function seedBoard(): Persisted {
         participantIds: ['chiara', 'paolo'],
         hours: 1,
         giverId: 'chiara',
+        status: 'confermato',
+        noticeId: null,
+        proposedBy: 'chiara',
+        score: 4,
       },
       {
         id: 'x-passaggio',
@@ -521,6 +550,10 @@ export function seedBoard(): Persisted {
         participantIds: ['nico', 'giulia'],
         hours: null,
         giverId: null,
+        status: 'confermato',
+        noticeId: null,
+        proposedBy: 'nico',
+        score: 5,
       },
     ],
     alerts: [

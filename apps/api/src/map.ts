@@ -1,5 +1,5 @@
 import type { Alert, CommunityEvent, Exchange, MemberKind, Message, Notice, Person, Thread } from '@communia/domain';
-import { memberKindValues } from '@communia/domain';
+import { memberKindValues, normalizzaAnnuncio, normalizzaScambio } from '@communia/domain';
 
 import * as t from './schema';
 
@@ -29,7 +29,7 @@ export function rowToPerson(row: typeof t.people.$inferSelect): Person {
 }
 
 export function rowToNotice(row: typeof t.notices.$inferSelect): Notice {
-  return {
+  return normalizzaAnnuncio({
     id: row.id,
     authorId: row.authorId,
     intent: row.intent as Notice['intent'],
@@ -38,7 +38,8 @@ export function rowToNotice(row: typeof t.notices.$inferSelect): Notice {
     title: row.title,
     body: row.body,
     at: row.at,
-  };
+    status: row.status as Notice['status'],
+  });
 }
 
 export function rowToThread(row: typeof t.threads.$inferSelect): Thread {
@@ -73,7 +74,7 @@ export function rowToEvent(row: typeof t.events.$inferSelect): CommunityEvent {
 
 export function rowToExchange(row: typeof t.exchanges.$inferSelect): Exchange {
   const ids = row.participantIds;
-  return {
+  return normalizzaScambio({
     id: row.id,
     at: row.at,
     kind: row.kind as Exchange['kind'],
@@ -81,7 +82,11 @@ export function rowToExchange(row: typeof t.exchanges.$inferSelect): Exchange {
     participantIds: [ids[0] ?? '', ids[1] ?? ''],
     hours: row.hours,
     giverId: row.giverId,
-  };
+    status: row.status as Exchange['status'],
+    noticeId: row.noticeId,
+    proposedBy: row.proposedBy ?? undefined,
+    score: row.score ?? undefined,
+  });
 }
 
 export function rowToAlert(row: typeof t.alerts.$inferSelect): Alert {

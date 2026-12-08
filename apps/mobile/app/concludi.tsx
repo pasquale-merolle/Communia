@@ -10,8 +10,10 @@ import { ChoiceGroup, Field } from '@/src/ui/molecules';
 import { AppTemplate } from '@/src/ui/templates';
 
 export default function ConcludiScreen() {
+  const params = useLocalSearchParams<{ annuncio?: string }>();
+  const heroTitle = typeof params.annuncio === 'string' ? 'Chiudi il cerchio' : 'Proponi uno scambio';
   return (
-    <AppTemplate>
+    <AppTemplate title={heroTitle}>
       <Concludi />
     </AppTemplate>
   );
@@ -19,10 +21,18 @@ export default function ConcludiScreen() {
 
 function Concludi() {
   const params = useLocalSearchParams<{ con?: string; annuncio?: string }>();
-  const { board, me, completeExchange } = useCommunity();
+  const { board, me, proposeExchange } = useCommunity();
   const router = useRouter();
-  const notice = board.notices.find((item) => item.id === params.annuncio);
-  const suggested = typeof params.con === 'string' ? params.con : notice && notice.authorId !== me?.id ? notice.authorId : '';
+  const notice =
+    typeof params.annuncio === 'string'
+      ? board.notices.find((item) => item.id === params.annuncio)
+      : undefined;
+  const suggested =
+    typeof params.con === 'string'
+      ? params.con
+      : notice && notice.authorId !== me?.id
+        ? notice.authorId
+        : '';
   const [otherId, setOtherId] = useState(suggested);
   const [kind, setKind] = useState<Kind>(notice?.kind ?? 'scambio');
   const [summary, setSummary] = useState('');
@@ -30,6 +40,7 @@ function Concludi() {
   const [giver, setGiver] = useState<'io' | 'altra'>('io');
   const [score, setScore] = useState(0);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   if (!me) return null;
   const others = board.people.filter((person) => person.id !== me.id);
 
@@ -73,17 +84,30 @@ function Concludi() {
         options={[1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: String(value) }))}
         onChange={(value) => setScore(Number(value))}
       />
-      <Meta>Il feedback va all’altra persona. Il numero della comunità sale di uno.</Meta>
+      <Meta>L’altra persona deve confermare. Fino ad allora reputazione e ore non si muovono.</Meta>
       {error ? <Note>{error}</Note> : null}
       <Button
-        label="Segna come concluso"
+        label="Proponi lo scambio"
         onPress={() => {
-          const result = completeExchange({ otherId, kind, summary, score, hours, giver });
-          if (!result.ok) {
-            setError(result.reason);
-            return;
-          }
-          router.replace('/scambio-concluso');
+          if (busy) return;
+          setBusy(true);
+          setError('');
+          void proposeExchange({
+            otherId,
+            kind,
+            summary,
+            score,
+            hours,
+            giver,
+            noticeId: notice?.id ?? null,
+          }).then((result) => {
+            setBusy(false);
+            if (!result.ok) {
+              setError(result.reason);
+              return;
+            }
+            router.replace('/scambio-concluso');
+          });
         }}
       />
     </View>

@@ -58,6 +58,7 @@ describe('map', () => {
         title: 't',
         body: 'b',
         at: 'a',
+        status: 'aperto',
       }).title,
     ).toBe('t');
     expect(
@@ -81,6 +82,10 @@ describe('map', () => {
         participantIds: ['a', 'b'],
         hours: null,
         giverId: null,
+        status: 'confermato',
+        noticeId: null,
+        proposedBy: 'a',
+        score: 3,
       }).summary,
     ).toBe('s');
     expect(
@@ -92,6 +97,10 @@ describe('map', () => {
         participantIds: [],
         hours: 1,
         giverId: 'a',
+        status: 'attesa',
+        noticeId: null,
+        proposedBy: null,
+        score: null,
       }).participantIds,
     ).toEqual(['', '']);
     expect(

@@ -1,3 +1,4 @@
+import { normalizzaStatoScambio } from '@communia/domain';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { ActionSheetIOS, Alert, Platform, Text, View } from 'react-native';
@@ -106,10 +107,10 @@ function Profilo() {
       <View className="mb-4 flex-row flex-wrap gap-3">
         <View className="min-w-[140px] flex-grow rounded-3xl bg-paper p-5">
           <Meta bold>Reputazione</Meta>
-          <Text className="font-sans text-3xl leading-9 text-leafInk">
-            {me.feedbackCount === 0 ? '—' : `${formatScore(me.reputation)} su 5`}
-          </Text>
-          <Meta>{me.feedbackCount === 0 ? 'Ancora nessun feedback' : `${me.feedbackCount} feedback`}</Meta>
+          {me.feedbackCount > 0 ? (
+            <Text className="font-sans text-3xl leading-9 text-leafInk">{`${formatScore(me.reputation)} su 5`}</Text>
+          ) : null}
+          <Meta>{me.feedbackCount === 0 ? 'Il primo cerchio non è ancora chiuso.' : `${me.feedbackCount} feedback`}</Meta>
         </View>
         <View className="min-w-[140px] flex-grow rounded-3xl bg-cardEarth p-5">
           <Meta bold>Banca del tempo</Meta>
@@ -122,6 +123,7 @@ function Profilo() {
         che la comunità ti ha dato una mano.
       </Body>
       <TextLink href="/invita">Invita una persona</TextLink>
+      <TextLink href="/concludi">Proponi uno scambio</TextLink>
       <TextLink href="/introduzione">Rivedi l’introduzione</TextLink>
       <Text className="mb-2 mt-2 font-sans text-lg font-semibold leading-6 text-leafInk">La tua posizione</Text>
       <Body>
@@ -158,9 +160,11 @@ function Profilo() {
       {mine.map((exchange) => {
         const otherId = exchange.participantIds.find((id) => id !== me.id);
         const other = board.people.find((person) => person.id === otherId);
+        const attesa = normalizzaStatoScambio(exchange.status) === 'attesa';
+        const prefisso = attesa ? 'In attesa · ' : '';
         return (
           <Body key={exchange.id}>
-            {`${formatWhen(exchange.at, false)} · ${kindLabel[exchange.kind]} · con ${other?.name ?? 'qualcuno'} · ${exchange.summary}`}
+            {`${prefisso}${formatWhen(exchange.at, false)} · ${kindLabel[exchange.kind]} · con ${other?.name ?? 'qualcuno'} · ${exchange.summary}`}
           </Body>
         );
       })}

@@ -26,6 +26,7 @@ create table if not exists notices (
   body text not null,
   at text not null
 );
+alter table notices add column if not exists status text not null default 'aperto';
 create table if not exists threads (
   id text primary key,
   participant_ids text[] not null,
@@ -55,6 +56,10 @@ create table if not exists exchanges (
   hours double precision,
   giver_id text
 );
+alter table exchanges add column if not exists status text not null default 'confermato';
+alter table exchanges add column if not exists notice_id text;
+alter table exchanges add column if not exists proposed_by text;
+alter table exchanges add column if not exists score double precision;
 create table if not exists alerts (
   id text primary key,
   user_id text not null,

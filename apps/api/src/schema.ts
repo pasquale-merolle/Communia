@@ -32,6 +32,7 @@ export const notices = pgTable('notices', {
   title: text('title').notNull(),
   body: text('body').notNull(),
   at: text('at').notNull(),
+  status: text('status').notNull().default('aperto'),
 });
 
 export const threads = pgTable('threads', {
@@ -65,6 +66,10 @@ export const exchanges = pgTable('exchanges', {
   participantIds: text('participant_ids').array().notNull(),
   hours: doublePrecision('hours'),
   giverId: text('giver_id'),
+  status: text('status').notNull().default('confermato'),
+  noticeId: text('notice_id'),
+  proposedBy: text('proposed_by'),
+  score: doublePrecision('score'),
 });
 
 export const alerts = pgTable('alerts', {

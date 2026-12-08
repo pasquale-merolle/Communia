@@ -90,11 +90,20 @@ function Conversazione() {
         }}
       />
       <Meta>Inviare non conta come scambio.</Meta>
-      {other ? (
-        <TextLink href={`/concludi?con=${other.id}${thread.noticeId ? `&annuncio=${thread.noticeId}` : ''}`}>
-          Segna lo scambio come concluso
-        </TextLink>
-      ) : null}
+      {other ? (() => {
+        if (thread.noticeId) {
+          const linked = board.notices.find((item) => item.id === thread.noticeId);
+          if (!linked || linked.authorId !== me.id) return null;
+          return (
+            <TextLink href={`/concludi?annuncio=${thread.noticeId}&con=${other.id}`}>
+              Chiudi il cerchio
+            </TextLink>
+          );
+        }
+        return (
+          <TextLink href={`/concludi?con=${other.id}`}>Proponi uno scambio</TextLink>
+        );
+      })() : null}
     </View>
   );
 

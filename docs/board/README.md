@@ -2,7 +2,7 @@
 
 Generato dagli agenti. **Non modificare questo file a mano.** I task si aggiornano nei file `us-*.md`. Contratto: [`2026-12-06-work-tracking.md`](../superpowers/specs/2026-12-06-work-tracking.md).
 
-Aggiornato: 8 dicembre 2026.
+Aggiornato: 8 dicembre 2026, cerchio.
 
 **✅** = Done. **❌** = Won't Do. Gli altri stati restano senza icona.
 
@@ -263,3 +263,29 @@ Quattro passi al primo ingresso, senza tab, menu né hero. `introSeen` in sessio
 - **backend** — In Review — `introSeen` in sessione.
 - **qa** — In Review — e2e 5/5; remoto dopo infra. *Criteri:* prima volta, già vista, rilettura; copy Figma.
 - ❌ **devops** — Won't Do — Nessun cambio pipeline proprio.
+
+---
+
+## Miglioramento
+
+### Cerchio — In Review
+
+`/bacheca`, `/annuncio/[id]`, `/nuovo`, `/concludi`, `/scambio-concluso`, `/profilo`, `/avvisi` · [`us-cerchio.md`](us-cerchio.md)
+
+Si chiude il cerchio di un annuncio solo se l’altra persona conferma. Reputazione e ore si muovono dopo la conferma.
+
+**Criteri di accettazione**
+
+- Solo l’autore propone la chiusura dell’annuncio; uno scambio libero lo può proporre chiunque
+- Chi propone non conferma il proprio; reputazione e ore ferme fino alla conferma
+- Bacheca: aperti in evidenza, chiusi in elenco quieto; il numero degli scambi conta solo i confermati
+- Nessun punteggio se non c’è ancora un feedback; ore solo sulla banca del tempo
+- Nessun Figma, nessuna palette nuova, niente soldi
+
+**Task**
+
+- ✅ **design** — Done — Spec, senza file Figma. *Criteri:* `2026-12-08-cerchio-design.md`.
+- **frontend** — In Review — Schermate e store. *Criteri:* mutazioni API se c’è l’URL, altrimenti sul dispositivo. Vuoto filtri corretto.
+- **backend** — In Review — Dominio e proposta/conferma. *Criteri:* `packages/domain` assegnato qui; vecchi scambi già confermati. Ore solo ai due partecipanti.
+- **qa** — In Review — Verifica locale conforme. *Criteri:* e2e Marta/Davide; remoto dopo infra. Non Done: aspetta `us-infra`.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline. Lo schema sta nel repo, lato backend.

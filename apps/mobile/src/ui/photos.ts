@@ -45,7 +45,7 @@ export function titleFor(pathname: string): string {
   if (pathname === '/avvisi') return 'Avvisi';
   if (pathname === '/scambio-concluso') return 'Scambi conclusi';
   if (pathname === '/enciclopedia' || pathname.startsWith('/enciclopedia/')) return 'Enciclopedia';
-  if (pathname === '/concludi') return 'Segna lo scambio concluso';
+  if (pathname === '/concludi') return 'Proponi uno scambio';
   return 'Communia';
 }
 

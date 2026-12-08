@@ -32,6 +32,10 @@ function Nuovo() {
     <View>
       <TextLink href="/bacheca">Torna alla bacheca</TextLink>
       <Body>Poche cose. Si capisce già dal titolo che cosa offri o che cosa cerchi.</Body>
+      <Body>Chi offre sceglie a chi dare o scambiare, non è il primo che scrive.</Body>
+      <Body>
+        Le ore della banca del tempo si segnano solo quando l’altra persona conferma; un dono non muove il saldo.
+      </Body>
       <ChoiceGroup
         label="Che fai"
         value={form.intent}

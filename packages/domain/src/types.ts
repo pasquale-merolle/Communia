@@ -1,5 +1,7 @@
 export type Intent = 'offro' | 'cerco';
 export type Kind = 'dono' | 'scambio' | 'prestito' | 'banca';
+export type NoticeStatus = 'aperto' | 'chiuso';
+export type ExchangeStatus = 'attesa' | 'confermato';
 export type MemberKind = 'persona' | 'associazione' | 'impresa' | 'gruppo';
 export type Category =
   | 'cibo'
@@ -38,6 +40,7 @@ export type Notice = {
   title: string;
   body: string;
   at: string;
+  status: NoticeStatus;
 };
 
 export type Thread = {
@@ -71,6 +74,10 @@ export type Exchange = {
   participantIds: [string, string];
   hours: number | null;
   giverId: string | null;
+  status: ExchangeStatus;
+  noticeId: string | null;
+  proposedBy: string;
+  score: number;
 };
 
 export type Alert = {

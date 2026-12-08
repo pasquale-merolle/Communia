@@ -13,6 +13,7 @@ export function NoticeCard({
   place,
   distance,
   hasPlace,
+  closedSummary,
   onPress,
 }: {
   category: string;
@@ -24,6 +25,7 @@ export function NoticeCard({
   place: string;
   distance: string;
   hasPlace: boolean;
+  closedSummary?: string;
   onPress: () => void;
 }) {
   return (
@@ -52,6 +54,9 @@ export function NoticeCard({
             {author} · {place} · {distance}
           </Text>
         </View>
+        {closedSummary ? (
+          <Text className="mt-2 font-sans text-[13px] leading-5 text-bark">{closedSummary}</Text>
+        ) : null}
       </View>
     </Pressable>
   );

@@ -196,6 +196,7 @@ export type CorpoScambio = {
   score: number;
   hours: string;
   giver: 'io' | 'altra';
+  noticeId?: string | null;
 };
 
 export type Metodo = 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -229,7 +230,9 @@ export type FormaOperazione = {
   leggiMessaggi: { body: null; response: Message[] };
   inviaMessaggio: { body: CorpoMessaggio; response: Message };
   segnaThreadLetto: { body: null; response: null };
-  concludiScambio: { body: CorpoScambio; response: Exchange };
+  proponiScambio: { body: CorpoScambio; response: Exchange };
+  confermaScambio: { body: null; response: Exchange };
+  ritiraScambio: { body: null; response: null };
   emettiInvitoBootstrap: { body: CorpoBootstrap; response: InvitoBootstrap };
   calcolaPercorso: { body: CorpoPercorso; response: Percorsi };
 };
@@ -272,7 +275,9 @@ export const operazioni = {
   leggiMessaggi: { method: 'GET', path: '/v1/threads/:id/messages', public: false, client: true },
   inviaMessaggio: { method: 'POST', path: '/v1/threads/:id/messages', public: false, client: true },
   segnaThreadLetto: { method: 'POST', path: '/v1/threads/:id/read', public: false, client: true },
-  concludiScambio: { method: 'POST', path: '/v1/exchanges', public: false, client: true },
+  proponiScambio: { method: 'POST', path: '/v1/exchanges', public: false, client: true },
+  confermaScambio: { method: 'POST', path: '/v1/exchanges/:id/confirm', public: false, client: true },
+  ritiraScambio: { method: 'POST', path: '/v1/exchanges/:id/withdraw', public: false, client: true },
   /** Segreto operatore, non Bearer. Il client non la chiama. */
   emettiInvitoBootstrap: {
     method: 'POST',
@@ -397,11 +402,11 @@ export const rotte = {
   },
   '/scambio-concluso': {
     legge: ['leggiScambi'],
-    scrive: [],
+    scrive: ['confermaScambio', 'ritiraScambio'],
   },
   '/concludi': {
     legge: [],
-    scrive: ['concludiScambio'],
+    scrive: ['proponiScambio'],
   },
   '/introduzione': {
     legge: [],
