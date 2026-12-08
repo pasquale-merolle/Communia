@@ -21,7 +21,7 @@ export function AppTemplate({
   title?: string;
   content?: 'feed' | 'column' | 'wide';
 }) {
-  const { ready, me, board, remoteNote, mode, refresh } = useCommunity();
+  const { ready, me, board, remoteNote, mode, refresh, roleRequired, activeCommunityName } = useCommunity();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -31,9 +31,10 @@ export function AppTemplate({
 
   if (!ready) return <View className="flex-1 bg-linen" />;
   if (!me) return <Redirect href="/" />;
+  if (roleRequired) return <Redirect href="/scelta-ruolo" />;
   if (!me.introSeen && pathname !== '/introduzione') return <Redirect href="/introduzione" />;
 
-  const unread = board.alerts.filter((alert) => alert.userId === me.id && !alert.read).length;
+  const unread = board.alerts.filter((alert) => !alert.read).length;
   const heading = title ?? titleFor(pathname);
   const photo = photoFor(pathname);
   const line = dataLine(mode, remoteNote);
@@ -45,6 +46,8 @@ export function AppTemplate({
       pathname={pathname}
       open={menuOpen}
       onOpenChange={setMenuOpen}
+      activeCommunityId={board.activeCommunityId}
+      activeCommunityName={activeCommunityName}
     />
   );
 
@@ -82,9 +85,9 @@ export function AppTemplate({
       ) : null}
       {desktop ? (
         <View className="flex-1 flex-row">
-          <Sidebar pathname={pathname} dataLine={line} />
+          <Sidebar pathname={pathname} dataLine={line} communityName={activeCommunityName} />
           <View className="flex-1">
-            <HeroDesktop title={heading} photo={photo} menu={menu} />
+            <HeroDesktop title={heading} subtitle={activeCommunityName} photo={photo} menu={menu} />
             {body}
           </View>
         </View>
@@ -92,6 +95,7 @@ export function AppTemplate({
         <View className="flex-1">
           <HeroMobile
             title={heading}
+            subtitle={activeCommunityName}
             photo={photo}
             collapsed={collapsed}
             paddingTop={Math.max(insets.top, 12)}

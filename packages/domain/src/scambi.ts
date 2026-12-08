@@ -1,5 +1,5 @@
 import { parseHours } from './format';
-import type { Exchange, ExchangeStatus, Kind, Notice, NoticeStatus, Person } from './types';
+import type { Exchange, ExchangeStatus, Kind, MembroScambio, Notice, NoticeStatus } from './types';
 
 export const messaggiScambio = {
   altraPersona: 'Scegli l’altra persona.',
@@ -114,9 +114,9 @@ export type EsitoProposta =
   | { ok: true; exchange: Exchange; avviso: AvvisoScambio };
 
 export function proporreScambio(
-  ctx: { people: Person[]; notices: Notice[]; exchanges: Exchange[] },
+  ctx: { people: MembroScambio[]; notices: Notice[]; exchanges: Exchange[] },
   input: InputPropostaScambio,
-  ids: { exchangeId: string; at: string },
+  ids: { exchangeId: string; at: string; communityId: string },
 ): EsitoProposta {
   const self = ctx.people.find((person) => person.id === input.selfId);
   const other = ctx.people.find((person) => person.id === input.otherId);
@@ -151,8 +151,12 @@ export function proporreScambio(
   }
 
   const giverId = input.kind === 'banca' ? (input.giver === 'io' ? self.id : other.id) : null;
+  const communityId = noticeId
+    ? (ctx.notices.find((item) => item.id === noticeId)?.communityId ?? ids.communityId)
+    : ids.communityId;
   const exchange: Exchange = {
     id: ids.exchangeId,
+    communityId,
     at: ids.at,
     kind: input.kind,
     summary,
@@ -181,13 +185,13 @@ export type EsitoConferma =
   | {
       ok: true;
       exchange: Exchange;
-      people: Person[];
+      people: MembroScambio[];
       notices: Notice[];
       avviso: AvvisoScambio;
     };
 
 export function confermareScambio(
-  ctx: { people: Person[]; notices: Notice[] },
+  ctx: { people: MembroScambio[]; notices: Notice[] },
   exchangeRaw: Exchange,
   confirmerId: string,
 ): EsitoConferma {

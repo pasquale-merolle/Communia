@@ -7,6 +7,7 @@ import { ddl } from '../ddl';
 import { MESSAGGIO_PERCORSO } from '../openRouteService';
 import { resetRateLimits } from '../rateLimit';
 import * as schema from '../schema';
+import { bootstrapInvite, openSession } from './helpers';
 
 const secret = 'test-secret';
 const origin = 'https://app.example';
@@ -33,26 +34,9 @@ function geojson(distance: number, duration: number, coordinates: [number, numbe
 }
 
 async function mintAndEnter(app: ReturnType<typeof createApp>) {
-  const minted = await app.request('/v1/invites/bootstrap', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ secret }),
-  });
-  const { code } = (await minted.json()) as { code: string };
-  const created = await app.request('/v1/session', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      inviteCode: code,
-      name: 'Pasquale',
-      place: 'Savigno',
-      about: 'Orto e pane',
-      lat: 44.34,
-      lng: 11.07,
-    }),
-  });
-  const session = (await created.json()) as { token: string };
-  return { authorization: `Bearer ${session.token}` };
+  const { code } = await bootstrapInvite(app, secret);
+  const { headers } = await openSession(app, { code, name: 'Pasquale', role: 'membro' });
+  return headers;
 }
 
 describe('GET /v1/routes', () => {

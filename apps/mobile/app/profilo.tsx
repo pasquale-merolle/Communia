@@ -20,7 +20,8 @@ export default function ProfiloScreen() {
 }
 
 function Profilo() {
-  const { me, board, saveProfile, setMyPoint, setMyPhoto, clearMyPhoto, exit } = useCommunity();
+  const { me, board, activeCommunityName, memberships, saveProfile, setMyPoint, setMyPhoto, clearMyPhoto, exit } =
+    useCommunity();
   const [form, setForm] = useState({
     id: me?.id ?? '',
     place: me?.place ?? '',
@@ -103,7 +104,14 @@ function Profilo() {
         ) : null}
       </View>
       <Title>{me.name}</Title>
-      <Body>{`In comunità dal ${formatWhen(me.joined, false)}. ${me.place}.`}</Body>
+      <Body>
+        {`In ${activeCommunityName} dal ${formatWhen(me.joined, false)}. ${me.place}.`}
+      </Body>
+      <Meta>
+        {memberships.find((item) => item.communityId === board.activeCommunityId)?.role === 'referente'
+          ? 'Ruolo: Referente'
+          : 'Ruolo: Membro'}
+      </Meta>
       <View className="mb-4 flex-row flex-wrap gap-3">
         <View className="min-w-[140px] flex-grow rounded-3xl bg-paper p-5">
           <Meta bold>Reputazione</Meta>

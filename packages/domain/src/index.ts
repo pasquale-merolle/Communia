@@ -1,4 +1,5 @@
 export * from './apiContract';
+export * from './comunita';
 export * from './format';
 export * from './inviteText';
 export * from './labels';

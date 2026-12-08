@@ -1,9 +1,9 @@
 # US Cerchio
 
 - id: `us-cerchio`
-- stato: In Review
+- stato: In Progress
 - blocked_by: —
-- Figma: nessuno. La persona ha chiesto di non riallineare il file.
+- Figma: [Communia — sistema visivo (Copy)](https://www.figma.com/design/MAiPWb7RDOpLfy7fiCC0ui) `MAiPWb7RDOpLfy7fiCC0ui`. La persona ha confermato l’aggiornamento l’8 dicembre 2026, account Pasquale Merolle.
 - Rotte: `/bacheca`, `/annuncio/[id]`, `/nuovo`, `/concludi`, `/scambio-concluso`, `/profilo`, `/avvisi`
 - Spec: `docs/superpowers/specs/2026-12-08-cerchio-design.md`
 - Rilascio: dipende da `us-infra`
@@ -22,18 +22,18 @@ Si chiude il cerchio di un annuncio solo se l’altra persona conferma. Reputazi
 - Il numero in Scambi conclusi conta solo i confermati.
 - Chi non ha ancora feedback non mostra un punteggio basso: si dice che il primo cerchio non è chiuso.
 - Le ore si muovono solo per la banca del tempo, come oggi. Un dono non crea un saldo.
-- Nessuna palette nuova, nessun tab nuovo, niente Figma, niente soldi, niente iscrizione aperta.
+- Nessuna palette nuova, nessun tab nuovo, niente soldi, niente iscrizione aperta. I telai esistenti si aggiornano ai testi del cerchio.
 - I dati già salvati senza i campi nuovi restano leggibili: annuncio aperto, scambio già confermato.
 
 ## Task
 
-### design — Done
+### design — In Progress
 
-Descrizione: spec del cerchio, senza toccare il file Figma.
+Descrizione: allineare i telai già nel file ai testi e agli stati del cerchio.
 
-Criteri: testi italiani, stati aperti/chiusi e attesa/confermato, errori, cosa non cambia. Nessun frame.
+Criteri: stessi pezzi e stessa palette. Nessuna pagina nuova. Spec già accettata.
 
-Output: `docs/superpowers/specs/2026-12-08-cerchio-design.md`.
+Output: telai aggiornati su `MAiPWb7RDOpLfy7fiCC0ui` e nota nella spec.
 
 ### frontend — In Review
 
@@ -84,3 +84,8 @@ Output: —.
 | 2026-12-08 | frontend | In Review | In Progress | Review ko: messaggio filtri con cerchi chiusi visibili |
 | 2026-12-08 | frontend | In Progress | In Review | Fix vuoto filtri bacheca; typecheck e test verdi |
 | 2026-12-08 | qa | Ready for Dev | In Review | Domain/API/mobile verdi; e2e `cerchio.spec.ts`; esito in `2026-12-08-cerchio-qa.md` |
+| 2026-12-08 | qa | In Review | In Progress | Coverage branch scesa (pre-commit); nuovi test su scambi e withdraw API |
+| 2026-12-08 | qa | In Progress | In Review | Domain 100%; API branch ≥90; withdraw 404; `app.ts` riga 241 irraggiungibile |
+| 2026-12-08 | orchestratore | Done | Ready for Dev | La persona conferma Figma: Pasquale Merolle, file `MAiPWb7RDOpLfy7fiCC0ui`. Design riallinea i telai. |
+| 2026-12-08 | orchestratore | Done | Ready for Dev | La persona conferma Figma: Pasquale Merolle, file `MAiPWb7RDOpLfy7fiCC0ui`. Design riallinea i telai. |
+| 2026-12-08 | design | Ready for Dev | In Progress | `whoami` ok; quota MCP Starter su `use_figma`/`get_metadata`. Nessun telaio aggiornato. Nota in spec. |

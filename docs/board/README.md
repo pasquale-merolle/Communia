@@ -2,7 +2,7 @@
 
 Generato dagli agenti. **Non modificare questo file a mano.** I task si aggiornano nei file `us-*.md`. Contratto: [`2026-12-06-work-tracking.md`](../superpowers/specs/2026-12-06-work-tracking.md).
 
-Aggiornato: 8 dicembre 2026, cerchio.
+Aggiornato: 8 dicembre 2026, comunità.
 
 **✅** = Done. **❌** = Won't Do. Gli altri stati restano senza icona.
 
@@ -268,7 +268,7 @@ Quattro passi al primo ingresso, senza tab, menu né hero. `introSeen` in sessio
 
 ## Miglioramento
 
-### Cerchio — In Review
+### Cerchio — In Progress
 
 `/bacheca`, `/annuncio/[id]`, `/nuovo`, `/concludi`, `/scambio-concluso`, `/profilo`, `/avvisi` · [`us-cerchio.md`](us-cerchio.md)
 
@@ -284,8 +284,29 @@ Si chiude il cerchio di un annuncio solo se l’altra persona conferma. Reputazi
 
 **Task**
 
-- ✅ **design** — Done — Spec, senza file Figma. *Criteri:* `2026-12-08-cerchio-design.md`.
+- **design** — In Progress — Telai del cerchio. *Criteri:* testi della spec. Bloccato: quota MCP Starter esaurita, nessun nodo scritto.
 - **frontend** — In Review — Schermate e store. *Criteri:* mutazioni API se c’è l’URL, altrimenti sul dispositivo. Vuoto filtri corretto.
 - **backend** — In Review — Dominio e proposta/conferma. *Criteri:* `packages/domain` assegnato qui; vecchi scambi già confermati. Ore solo ai due partecipanti.
-- **qa** — In Review — Verifica locale conforme. *Criteri:* e2e Marta/Davide; remoto dopo infra. Non Done: aspetta `us-infra`.
+- **qa** — In Review — Verifica locale conforme; coverage dominio e mobile al 100%, API branch 91,13%. *Criteri:* e2e Marta/Davide; remoto dopo infra. Non Done: aspetta `us-infra`.
+- ❌ **devops** — Won't Do — Nessun cambio pipeline. Lo schema sta nel repo, lato backend.
+
+### Comunità — In Review
+
+File: [`us-comunita.md`](us-comunita.md)
+
+Communia passa da una comunità sola a più comunità: ruolo per appartenenza, invito legato alla comunità che lo emette, secondo invito dagli avvisi, switch in app.
+
+**Criteri di accettazione**
+
+- Comunità originale conservata; persona unica; appartenenza con ruolo, luogo, punto, reputazione e ore
+- Ruoli `membro` e `referente`; solo il referente della comunità attiva crea; `memberKind` resta il tipo
+- Invito solo per la comunità di provenienza; secondo invito in `/avvisi`; switch senza nuova sessione
+- Niente tab nuova, niente palette nuova, niente Figma in questo giro
+
+**Task**
+
+- ✅ **design** — Done — Spec di flussi e testi, senza Figma. *Criteri:* `2026-12-08-comunita-design.md`; ruolo distinto da `memberKind`.
+- **frontend** — In Review — Schermate, store e client. *Criteri:* test, lint e typecheck del mobile a 0. Primario `/scelta-ruolo` disabilitato senza chip.
+- **backend** — In Review — Dominio, persistenza, contratto. *Criteri:* `POST /v1/alerts/:id/read` 204 senza appartenenza; branch API 94,91%.
+- **qa** — In Review — Verifica conforme. *Criteri:* esito `2026-12-08-comunita-qa.md`. Non Done: aspetta `us-infra`.
 - ❌ **devops** — Won't Do — Nessun cambio pipeline. Lo schema sta nel repo, lato backend.

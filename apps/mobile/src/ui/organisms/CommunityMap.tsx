@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { asPoint, distanceKm, formatDistance } from '@/src/domain/format';
 import { memberKindLabel } from '@/src/domain/labels';
-import type { MemberKind, Notice, Person } from '@/src/domain/types';
+import type { MemberKind, Notice } from '@/src/domain/types';
 import { Body } from '@/src/ui/atoms/Body';
 import { MapDock } from '@/src/ui/molecules/MapDock';
 import { MapLegend } from '@/src/ui/molecules/MapLegend';
@@ -14,7 +14,13 @@ import OsmMap, { type OsmHover, type OsmPin } from '@/src/ui/organisms/OsmMap';
 import { lineFromGeometry } from '@/src/ui/routeLine';
 import { theme } from '@/src/ui/theme';
 
-export type MapPerson = Pick<Person, 'id' | 'name' | 'place' | 'lat' | 'lng' | 'photo'> & {
+export type MapPerson = {
+  id: string;
+  name: string;
+  place: string;
+  lat: number | null;
+  lng: number | null;
+  photo: string;
   self: boolean;
   memberKind?: MemberKind;
 };

@@ -49,3 +49,47 @@ Nessuno.
 ## Scostamenti dalla spec
 
 Nessuno rilevato sui criteri di accettazione della US.
+
+---
+
+## Coverage — secondo pass (8 dicembre 2026, ~10:10)
+
+Motivo: soglie di branch in calo in pre-commit su `scambi.ts` e `app.ts`.
+
+### Numeri prima (pre-commit, 10:04)
+
+| Pacchetto | Stmts | Branch | Funcs | Lines | File sotto 90% branch |
+| --- | --- | --- | --- | --- | --- |
+| **@communia/domain** (soglie 90) | 96.17 | 90.39 | 97.95 | 96.9 | `scambi.ts`: stmts 90.1, **branch 79.01**, funcs 95, lines 92.3 — righe scoperte 33, 124, 140, 202, 208, 282 |
+| **@communia/api** (soglie 90) | 96.64 | 90.64 | 100 | 99.24 | `app.ts`: stmts 95.3, **branch 87.74**, funcs 100, lines 98.93 — righe 241, 476 |
+| **@communia/mobile** (4 file in include) | (non in log push) | | | | include: `client.ts`, `localBoard.ts`, `config.ts`, `token.ts` |
+
+### Numeri dopo (`pnpm --filter … test`)
+
+| Pacchetto | Stmts | Branch | Funcs | Lines | Test |
+| --- | --- | --- | --- | --- | --- |
+| **@communia/domain** | **100** | **100** | **100** | **100** | 30 test, 3 file — **OK** |
+| **@communia/api** | **96.97** | **91.13** | **100** | **99.62** | 23 test, 7 file — **OK** |
+| **@communia/mobile** | **100** | **100** | **100** | **100** | 27 test, 10 file — **OK** |
+
+Altri comandi: `npx expo lint` (da `apps/mobile`) — **OK**; `pnpm --filter @communia/mobile typecheck` — **OK**.
+
+### Casi aggiunti
+
+| Area | Caso | Dove |
+| --- | --- | --- |
+| Dominio | Sé stessi / persona assente; `noticeId` inesistente; conferma da terza o partecipante assente dal contesto; ritiro da `[0]` e `[1]` con testo ritiro; validazione racconto/feedback/ore; banca con datore «altra»; attesa ignorata se su altro annuncio o già confermato; annunci senza `status` | `packages/domain/src/__tests__/cerchio.test.ts` |
+| API | `POST …/withdraw` su id inesistente e come terza persona → 404 `Questo scambio non c’è.` | `apps/api/src/__tests__/cerchio.test.ts` |
+
+### Righe / branch ancora scoperti
+
+| File | Riga | Copribile senza prodotti? | Nota |
+| --- | --- | --- | --- |
+| `apps/api/src/app.ts` | **241** | **No (irraggiungibile)** | È il bypass auth per `GET /v1/invites/:code` nel middleware `app.use('/v1/*', …)`, registrato **dopo** `app.get('/v1/invites/:code', …)` (riga 145). In Hono la rotta pubblica viene servita prima del middleware; nessuna richiesta di test esegue la riga 241. `GET` invito senza Bearer resta coperto su handler 145 (`api.test.ts`, `edges.test.ts`). |
+| `apps/api/src/app.ts` | 476 | Sì | Coperta dal nuovo test withdraw (outsider + id inesistente). |
+
+`packages/domain/src/scambi.ts`: **nessuna riga scoperta** dopo il secondo pass.
+
+### Esito
+
+Soglie ≥ 90 rispettate su dominio, API e mobile. Task **qa** resta **In Review** (rilascio ancora su `us-infra`).

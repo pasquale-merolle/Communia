@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useCommunity } from '@/src/data/store';
 import { Body, Meta, TextLink, Title } from '@/src/ui/atoms';
-import { copyText, currentOrigin } from '@/src/ui/position';
+import { copyText } from '@/src/ui/position';
 import { AppTemplate } from '@/src/ui/templates';
 
 export default function InvitaScreen() {
@@ -15,33 +15,43 @@ export default function InvitaScreen() {
 }
 
 function Invita() {
-  const { me } = useCommunity();
+  const { me, activeCommunityName, issueInvite } = useCommunity();
   const [copied, setCopied] = useState(false);
+  const [invite, setInvite] = useState<Awaited<ReturnType<typeof issueInvite>>>(null);
+
+  useEffect(() => {
+    void issueInvite().then(setInvite);
+  }, [issueInvite]);
+
   if (!me) return null;
-  const origin = currentOrigin();
-  const link = `${origin || ''}/onboarding?codice=${me.inviteCode}`;
+  const link = invite?.webUrl ?? '';
+  const shareText = invite?.shareText ?? link;
 
   return (
     <View>
       <Title>Invita una persona</Title>
       <Body>
-        Manda questo link a chi abita da queste parti. Chi lo apre scrive nome, luogo e due righe.
+        {`Manda questo invito per ${activeCommunityName}. Chi lo apre entra solo qui, non nelle altre comunità che hai.`}
+      </Body>
+      <Body>
+        Chi apre il link scrive nome, luogo e due righe sulla persona. Poi sceglie se entrare come membro o
+        referente.
       </Body>
       <View className="mb-3 rounded-3xl border border-mist bg-paper p-4">
         <Text selectable className="font-sans text-base leading-6 text-leafText">
-          {link}
+          {shareText}
         </Text>
       </View>
-      <TextLink href={link}>Apri l’invito</TextLink>
+      {link ? <TextLink href={link}>Apri l’invito</TextLink> : null}
       <TextLink
         onPress={() => {
-          copyText(link).then((ok) => setCopied(ok));
+          copyText(shareText).then((ok) => setCopied(ok));
         }}
       >
         Copia il link
       </TextLink>
       {copied ? <Body>Link copiato.</Body> : null}
-      <Meta>{`Il codice del tuo invito è ${me.inviteCode}.`}</Meta>
+      {invite?.code ? <Meta>{`Il codice del tuo invito è ${invite.code}.`}</Meta> : null}
     </View>
   );
 }

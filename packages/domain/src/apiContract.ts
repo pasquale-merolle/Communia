@@ -21,23 +21,22 @@ import type {
 
 export type { Alert, Category, CommunityEvent, Exchange, Intent, Kind, Message, Notice, Thread };
 
-/** Senza `introSeen`, `inviteCode`, `example`. */
-export type PersonaPubblica = Pick<
-  Person,
-  | 'id'
-  | 'name'
-  | 'place'
-  | 'lat'
-  | 'lng'
-  | 'about'
-  | 'photo'
-  | 'memberKind'
-  | 'reputation'
-  | 'feedbackCount'
-  | 'hoursGiven'
-  | 'hoursReceived'
-  | 'joined'
->;
+/** Identità più campi dell’appartenenza attiva. Senza `introSeen`. */
+export type PersonaPubblica = {
+  id: Person['id'];
+  name: Person['name'];
+  about: Person['about'];
+  photo: Person['photo'];
+  memberKind: Person['memberKind'];
+  place: string;
+  lat: number | null;
+  lng: number | null;
+  reputation: number;
+  feedbackCount: number;
+  hoursGiven: number;
+  hoursReceived: number;
+  joined: string;
+};
 
 /** `PersonaPubblica` più il segno dell'introduzione. I codici non stanno sulla persona. */
 export type PersonaSessione = PersonaPubblica & Pick<Person, 'introSeen'>;
@@ -93,17 +92,35 @@ export type CorpoCreaSessione = {
   lng: number | null;
 };
 
-export type Sessione = {
-  me: PersonaSessione;
+export type AppartenenzaInSessione = {
+  communityId: string;
+  communityName: string;
+  role: import('./types').CommunityRole | null;
+  place: string;
+  lat: number | null;
+  lng: number | null;
+  reputation: number;
+  feedbackCount: number;
+  hoursGiven: number;
+  hoursReceived: number;
+  joined: string;
 };
 
-export type SessioneAperta = {
-  token: string;
+export type Sessione = {
   me: PersonaSessione;
+  memberships: AppartenenzaInSessione[];
+  activeCommunityId: string | null;
+  roleRequired: boolean;
+};
+
+export type SessioneAperta = Sessione & {
+  token: string;
 };
 
 export type AnteprimaInvito = {
   valid: true;
+  communityId: string;
+  communityName: string;
   inviterName?: string;
 };
 

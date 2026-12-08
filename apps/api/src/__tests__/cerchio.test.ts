@@ -7,6 +7,7 @@ import { createApp } from '../app';
 import { ddl } from '../ddl';
 import { resetRateLimits } from '../rateLimit';
 import * as schema from '../schema';
+import { bootstrapInvite, openSession } from './helpers';
 
 const secret = 'test-secret';
 const origin = 'https://app.example';
@@ -21,26 +22,11 @@ async function setup() {
 }
 
 async function sessionFor(app: ReturnType<typeof createApp>, name: string) {
-  const minted = await app.request('/v1/invites/bootstrap', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'X-Communia-Bootstrap': secret },
-    body: '{}',
-  });
-  const { code } = (await minted.json()) as { code: string };
-  const res = await app.request('/v1/session', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      inviteCode: code,
-      name,
-      place: 'Savigno',
-      about: 'Orto e pane',
-      lat: null,
-      lng: null,
-    }),
-  });
-  const { token, me } = (await res.json()) as { token: string; me: { id: string } };
-  return { token, id: me.id, headers: { authorization: `Bearer ${token}` } };
+  const { code } = await bootstrapInvite(app, secret);
+  const { headers, activeCommunityId } = await openSession(app, { code, name, role: 'membro' });
+  const me = await app.request('/v1/session', { headers });
+  const { me: persona } = (await me.json()) as { me: { id: string } };
+  return { id: persona.id, headers, activeCommunityId };
 }
 
 describe('cerchio API', () => {
@@ -60,6 +46,7 @@ describe('cerchio API', () => {
     const noticeId = 'n-test';
     await db.insert(schema.notices).values({
       id: noticeId,
+      communityId: ada.activeCommunityId,
       authorId: ada.id,
       intent: 'offro',
       kind: 'banca',
@@ -199,5 +186,45 @@ describe('cerchio API', () => {
       await app.request('/v1/exchanges', { headers: ada.headers })
     ).json()) as { id: string }[];
     expect(list.some((item) => item.id === toWithdraw.id)).toBe(false);
+  });
+
+  it('ritiro 404 per scambio inesistente o persona fuori dal cerchio', async () => {
+    const { app } = await setup();
+    const ada = await sessionFor(app, 'Ada');
+    const beppe = await sessionFor(app, 'Beppe');
+    const carla = await sessionFor(app, 'Carla');
+
+    const missing = await app.request('/v1/exchanges/scambio-inesistente/withdraw', {
+      method: 'POST',
+      headers: ada.headers,
+    });
+    expect(missing.status).toBe(404);
+    expect(((await missing.json()) as { error: { message: string } }).error.message).toBe(
+      'Questo scambio non c’è.',
+    );
+
+    const propose = await app.request('/v1/exchanges', {
+      method: 'POST',
+      headers: { ...ada.headers, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        otherId: beppe.id,
+        kind: 'dono',
+        summary: 'Scambio tra due',
+        score: 4,
+        hours: '',
+        giver: 'io',
+      }),
+    });
+    expect(propose.status).toBe(201);
+    const pending = (await propose.json()) as { id: string };
+
+    const outsider = await app.request(`/v1/exchanges/${pending.id}/withdraw`, {
+      method: 'POST',
+      headers: carla.headers,
+    });
+    expect(outsider.status).toBe(404);
+    expect(((await outsider.json()) as { error: { message: string } }).error.message).toBe(
+      'Questo scambio non c’è.',
+    );
   });
 });

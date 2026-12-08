@@ -1,16 +1,67 @@
+import { COMUNITA_ORIGINALE_ID, COMUNITA_ORIGINALE_NOME } from './comunita';
 import { normalizzaAnnuncio } from './scambi';
-import type { DiaryEntry, Notice, Persisted } from './types';
+import type { CommunityRole, DiaryEntry, MemberKind, Notice, Persisted } from './types';
 
-const example = {
-  reputation: 5,
-  feedbackCount: 1,
-  hoursGiven: 0,
-  hoursReceived: 0,
+const identityExample = {
   photo: '',
   introSeen: true,
   example: true,
   memberKind: 'persona' as const,
 };
+
+const reputationBase = {
+  reputation: 5,
+  feedbackCount: 1,
+  hoursGiven: 0,
+  hoursReceived: 0,
+};
+
+type SeedPersonRow = {
+  id: string;
+  name: string;
+  place: string;
+  lat: number | null;
+  lng: number | null;
+  about: string;
+  joined: string;
+  inviteCode: string;
+  role?: CommunityRole;
+  memberKind?: MemberKind;
+  reputation?: number;
+  feedbackCount?: number;
+  hoursGiven?: number;
+  hoursReceived?: number;
+};
+
+function peopleFromRows(rows: SeedPersonRow[]) {
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    about: row.about,
+    photo: identityExample.photo,
+    memberKind: row.memberKind ?? identityExample.memberKind,
+    introSeen: identityExample.introSeen,
+    inviteCode: row.inviteCode,
+    example: identityExample.example,
+  }));
+}
+
+function membershipsFromRows(rows: SeedPersonRow[]) {
+  return rows.map((row) => ({
+    id: `mbr-${row.id}`,
+    personId: row.id,
+    communityId: COMUNITA_ORIGINALE_ID,
+    role: row.role ?? (row.id === 'luigi' ? 'referente' : 'membro'),
+    place: row.place,
+    lat: row.lat,
+    lng: row.lng,
+    reputation: row.reputation ?? reputationBase.reputation,
+    feedbackCount: row.feedbackCount ?? reputationBase.feedbackCount,
+    hoursGiven: row.hoursGiven ?? reputationBase.hoursGiven,
+    hoursReceived: row.hoursReceived ?? reputationBase.hoursReceived,
+    joined: row.joined,
+  }));
+}
 
 export const diary: DiaryEntry[] = [
   {
@@ -125,15 +176,7 @@ export const diary: DiaryEntry[] = [
 ];
 
 export function seedBoard(): Persisted {
-  return {
-    sessionUserId: null,
-    encyclopedia: diary.map((entry) => ({
-      id: entry.id,
-      month: entry.month,
-      title: entry.title,
-      paragraphs: [...entry.paragraphs],
-    })),
-    people: [
+  const personRows: SeedPersonRow[] = [
       {
         id: 'marta',
         name: 'Marta Ferri',
@@ -144,7 +187,6 @@ export function seedBoard(): Persisted {
           'Coltivo un orto bio e ho qualche arnia a Ca Bortolani. Mi piace scambiare quello che avanza, senza fretta.',
         joined: '2026-03-12T10:00:00.000Z',
         inviteCode: 'marta-ca-bortolani',
-        ...example,
       },
       {
         id: 'giulia',
@@ -156,7 +198,6 @@ export function seedBoard(): Persisted {
           'Vivo a San Prospero. Scendo in valle qualche mattina e mi fa piacere non viaggiare da sola.',
         joined: '2026-04-02T10:00:00.000Z',
         inviteCode: 'giulia-san-prospero',
-        ...example,
         memberKind: 'associazione',
       },
       {
@@ -169,7 +210,6 @@ export function seedBoard(): Persisted {
           'Faccio il falegname a Rodiano. Aggiusto sedie, cardini e telai. In cambio mi sta bene un vasetto o un’ora di mano.',
         joined: '2026-03-20T10:00:00.000Z',
         inviteCode: 'davide-rodiano',
-        ...example,
         memberKind: 'impresa',
       },
       {
@@ -182,7 +222,6 @@ export function seedBoard(): Persisted {
           'Faccio marmellate e cotognata con la frutta del frutteto. Lo zucchero, quando posso, non è raffinato.',
         joined: '2026-05-08T10:00:00.000Z',
         inviteCode: 'adele-vedegheto',
-        ...example,
         memberKind: 'gruppo',
       },
       {
@@ -194,7 +233,6 @@ export function seedBoard(): Persisted {
         about: 'Ho legna e un tavolo grande. Mi piace quando si lavora insieme e poi si mangia.',
         joined: '2026-02-14T10:00:00.000Z',
         inviteCode: 'rosa-pieve-di-roffeno',
-        ...example,
         hoursReceived: 2,
       },
       {
@@ -207,7 +245,7 @@ export function seedBoard(): Persisted {
           'Ho una bottega a Savigno. Suono, presto qualche attrezzo e do una mano quando la legna è tanta.',
         joined: '2026-01-18T10:00:00.000Z',
         inviteCode: 'luigi-savigno',
-        ...example,
+        role: 'referente',
         hoursGiven: 2,
       },
       {
@@ -219,7 +257,6 @@ export function seedBoard(): Persisted {
         about: 'Suono la chitarra a Zocca. Mi piace provare in compagnia, a volume basso.',
         joined: '2026-06-01T10:00:00.000Z',
         inviteCode: 'paolo-zocca',
-        ...example,
         hoursReceived: 1,
       },
       {
@@ -231,7 +268,6 @@ export function seedBoard(): Persisted {
         about: 'Poto alberi da frutto e spiego i tagli, con calma. La sega, se serve, la porto io.',
         joined: '2026-03-28T10:00:00.000Z',
         inviteCode: 'chiara-vergato',
-        ...example,
         hoursGiven: 1,
       },
       {
@@ -244,7 +280,6 @@ export function seedBoard(): Persisted {
           'Ho farina di castagne e un orto piccolo a Tiola. Porto volentieri qualcosa al mercato di Savigno.',
         joined: '2026-04-19T10:00:00.000Z',
         inviteCode: 'elena-tiola',
-        ...example,
       },
       {
         id: 'nico',
@@ -256,9 +291,21 @@ export function seedBoard(): Persisted {
           'Scendo ogni tanto a Bologna e ho un posto in macchina. A casa, a novembre, arrostiamo le castagne.',
         joined: '2026-02-02T10:00:00.000Z',
         inviteCode: 'nico-castel-daiano',
-        ...example,
       },
-    ],
+  ];
+
+  return {
+    sessionUserId: null,
+    activeCommunityId: COMUNITA_ORIGINALE_ID,
+    communities: [{ id: COMUNITA_ORIGINALE_ID, name: COMUNITA_ORIGINALE_NOME }],
+    memberships: membershipsFromRows(personRows),
+    people: peopleFromRows(personRows),
+    encyclopedia: diary.map((entry) => ({
+      id: entry.id,
+      month: entry.month,
+      title: entry.title,
+      paragraphs: [...entry.paragraphs],
+    })),
     notices: [
       {
         id: 'n-cavolo',
@@ -383,6 +430,7 @@ export function seedBoard(): Persisted {
     ].map((notice) =>
       normalizzaAnnuncio({
         ...notice,
+        communityId: COMUNITA_ORIGINALE_ID,
         intent: notice.intent as Notice['intent'],
         kind: notice.kind as Notice['kind'],
         category: notice.category as Notice['category'],
@@ -392,6 +440,7 @@ export function seedBoard(): Persisted {
     threads: [
       {
         id: 't-giulia',
+        communityId: COMUNITA_ORIGINALE_ID,
         participantIds: ['marta', 'giulia'],
         noticeId: 'n-camminata',
       },
@@ -429,6 +478,7 @@ export function seedBoard(): Persisted {
     events: [
       {
         id: 'e-mercato',
+        communityId: COMUNITA_ORIGINALE_ID,
         title: 'Mercato a Savigno',
         at: '2026-12-05T09:00:00+01:00',
         place: 'Savigno, piazza',
@@ -437,6 +487,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'e-pranzo',
+        communityId: COMUNITA_ORIGINALE_ID,
         title: 'Pranzo condiviso',
         at: '2026-12-06T12:30:00+01:00',
         place: 'Pieve di Roffeno, da Rosa Guidi',
@@ -445,6 +496,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'e-potatura',
+        communityId: COMUNITA_ORIGINALE_ID,
         title: 'Laboratorio di potatura',
         at: '2026-12-09T14:00:00+01:00',
         place: 'Vergato, si parte dal centro',
@@ -453,6 +505,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'e-musica',
+        communityId: COMUNITA_ORIGINALE_ID,
         title: 'Musica in bottega',
         at: '2026-12-11T21:00:00+01:00',
         place: 'Savigno, bottega di Luigi Neri',
@@ -461,6 +514,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'e-catasta',
+        communityId: COMUNITA_ORIGINALE_ID,
         title: 'Accatastare la legna',
         at: '2026-12-12T10:00:00+01:00',
         place: 'Pieve di Roffeno, da Rosa Guidi',
@@ -469,6 +523,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'e-castagne',
+        communityId: COMUNITA_ORIGINALE_ID,
         title: 'Castagnata in casa',
         at: '2026-11-29T16:00:00+01:00',
         place: "Castel d'Aiano, da Nico Serra",
@@ -479,6 +534,7 @@ export function seedBoard(): Persisted {
     exchanges: [
       {
         id: 'x-miele',
+        communityId: COMUNITA_ORIGINALE_ID,
         at: '2026-11-09T18:00:00+01:00',
         kind: 'scambio',
         summary: 'Un vasetto di miele in cambio della riparazione del cardine.',
@@ -492,6 +548,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'x-sega',
+        communityId: COMUNITA_ORIGINALE_ID,
         at: '2026-07-11T10:00:00+02:00',
         kind: 'prestito',
         summary: 'Prestito di una sega, poi restituita.',
@@ -505,6 +562,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'x-farina',
+        communityId: COMUNITA_ORIGINALE_ID,
         at: '2026-10-18T11:00:00+02:00',
         kind: 'scambio',
         summary: 'Farina di castagne in cambio di due vasetti di cotognata.',
@@ -518,6 +576,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'x-legna',
+        communityId: COMUNITA_ORIGINALE_ID,
         at: '2026-09-20T15:00:00+02:00',
         kind: 'banca',
         summary: 'Due ore per accatastare la legna.',
@@ -531,6 +590,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'x-potatura',
+        communityId: COMUNITA_ORIGINALE_ID,
         at: '2026-09-12T09:00:00+02:00',
         kind: 'banca',
         summary: 'Un’ora di potatura.',
@@ -544,6 +604,7 @@ export function seedBoard(): Persisted {
       },
       {
         id: 'x-passaggio',
+        communityId: COMUNITA_ORIGINALE_ID,
         at: '2026-08-30T07:00:00+02:00',
         kind: 'dono',
         summary: 'Passaggio fino a Vignola e ritorno.',
@@ -564,6 +625,9 @@ export function seedBoard(): Persisted {
         read: true,
         body: 'Giulia Costa ti ha scritto.',
         href: '/chat/t-giulia',
+        kind: 'operational' as const,
+        communityId: COMUNITA_ORIGINALE_ID,
+        inviteId: null,
       },
       {
         id: 'a-mercato',
@@ -572,6 +636,9 @@ export function seedBoard(): Persisted {
         read: false,
         body: 'Elena Bassi ha aggiunto un evento: Mercato a Savigno.',
         href: '/calendario',
+        kind: 'operational' as const,
+        communityId: COMUNITA_ORIGINALE_ID,
+        inviteId: null,
       },
       {
         id: 'a-feedback',
@@ -580,6 +647,9 @@ export function seedBoard(): Persisted {
         read: true,
         body: 'Davide Fabbri ha lasciato un feedback sul vostro scambio.',
         href: '/profilo',
+        kind: 'operational' as const,
+        communityId: COMUNITA_ORIGINALE_ID,
+        inviteId: null,
       },
     ],
   };

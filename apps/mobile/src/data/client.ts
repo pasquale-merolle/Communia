@@ -8,8 +8,10 @@ import {
   type CorpoPercorso,
   type CorpoScambio,
   type Exchange,
+  type InvitoEmesso,
   type Percorsi,
   type PersonaSessione,
+  type Sessione,
   type SessioneAperta,
 } from '@communia/domain';
 
@@ -57,13 +59,40 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
+export type CreatedInviteAlert = { ok: true; alertCreated: true };
+
 export const api = {
   health: () => request<{ ok: true }>('/v1/health'),
   previewInvite: (code: string) => request<AnteprimaInvito>(`/v1/invites/${encodeURIComponent(code)}`),
-  createSession: (body: CorpoCreaSessione) =>
-    request<SessioneAperta>('/v1/session', { method: 'POST', body: JSON.stringify(body) }),
-  getSession: () => request<{ me: PersonaSessione }>('/v1/session'),
+  createSession: (body: CorpoCreaSessione, inviteOnly = false) =>
+    request<SessioneAperta | CreatedInviteAlert>('/v1/session', {
+      method: 'POST',
+      body: JSON.stringify(
+        inviteOnly ? { inviteCode: body.inviteCode } : body,
+      ),
+    }),
+  getSession: () => request<Sessione>('/v1/session'),
   deleteSession: () => request<void>('/v1/session', { method: 'DELETE' }),
+  setMembershipRole: (communityId: string, role: 'membro' | 'referente') =>
+    request<Sessione>('/v1/memberships/role', {
+      method: 'POST',
+      body: JSON.stringify({ communityId, role }),
+    }),
+  setActiveCommunity: (communityId: string) =>
+    request<Sessione>('/v1/session/active-community', {
+      method: 'POST',
+      body: JSON.stringify({ communityId }),
+    }),
+  createCommunity: (name: string) =>
+    request<{ community: { id: string; name: string }; session: Sessione }>('/v1/communities', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    }),
+  acceptInviteAlert: (alertId: string) =>
+    request<Sessione>(`/v1/alerts/${encodeURIComponent(alertId)}/accept-invite`, { method: 'POST' }),
+  markAlertRead: (alertId: string) =>
+    request<void>(`/v1/alerts/${encodeURIComponent(alertId)}/read`, { method: 'POST' }),
+  issueInvite: () => request<InvitoEmesso>('/v1/invites', { method: 'POST', body: '{}' }),
   patchMe: (body: CorpoPatchPersona) =>
     request<PersonaSessione>('/v1/people/me', { method: 'PATCH', body: JSON.stringify(body) }),
   getBoard: () => request<Bacheca>('/v1/board'),

@@ -3,6 +3,8 @@ export type Kind = 'dono' | 'scambio' | 'prestito' | 'banca';
 export type NoticeStatus = 'aperto' | 'chiuso';
 export type ExchangeStatus = 'attesa' | 'confermato';
 export type MemberKind = 'persona' | 'associazione' | 'impresa' | 'gruppo';
+export type CommunityRole = 'membro' | 'referente';
+export type AlertKind = 'operational' | 'pending_invite';
 export type Category =
   | 'cibo'
   | 'lavoro'
@@ -12,27 +14,43 @@ export type Category =
   | 'musica'
   | 'compagnia';
 
+export type Community = {
+  id: string;
+  name: string;
+};
+
+/** Identità della persona (unica per sessione). */
 export type Person = {
   id: string;
   name: string;
-  place: string;
-  lat: number | null;
-  lng: number | null;
   about: string;
   photo: string;
   memberKind: MemberKind;
+  introSeen: boolean;
+  /** Solo prototipo locale. */
+  inviteCode: string;
+  example: boolean;
+};
+
+export type Membership = {
+  id: string;
+  personId: string;
+  communityId: string;
+  /** `null` finché non si salva la scelta ruolo. */
+  role: CommunityRole | null;
+  place: string;
+  lat: number | null;
+  lng: number | null;
   reputation: number;
   feedbackCount: number;
   hoursGiven: number;
   hoursReceived: number;
   joined: string;
-  introSeen: boolean;
-  inviteCode: string;
-  example: boolean;
 };
 
 export type Notice = {
   id: string;
+  communityId: string;
   authorId: string;
   intent: Intent;
   kind: Kind;
@@ -45,6 +63,7 @@ export type Notice = {
 
 export type Thread = {
   id: string;
+  communityId: string;
   participantIds: [string, string];
   noticeId: string | null;
 };
@@ -59,6 +78,7 @@ export type Message = {
 
 export type CommunityEvent = {
   id: string;
+  communityId: string;
   title: string;
   at: string;
   place: string;
@@ -68,6 +88,7 @@ export type CommunityEvent = {
 
 export type Exchange = {
   id: string;
+  communityId: string;
   at: string;
   kind: Kind;
   summary: string;
@@ -87,6 +108,9 @@ export type Alert = {
   read: boolean;
   body: string;
   href: string;
+  kind: AlertKind;
+  communityId: string | null;
+  inviteId: string | null;
 };
 
 export type DiaryEntry = {
@@ -97,6 +121,8 @@ export type DiaryEntry = {
 };
 
 export type Board = {
+  communities: Community[];
+  memberships: Membership[];
   people: Person[];
   notices: Notice[];
   threads: Thread[];
@@ -109,4 +135,15 @@ export type Board = {
 
 export type Persisted = Board & {
   sessionUserId: string | null;
+  activeCommunityId: string | null;
+};
+
+/** Statistiche scambio per persona in una comunità. */
+export type MembroScambio = {
+  id: string;
+  name: string;
+  reputation: number;
+  feedbackCount: number;
+  hoursGiven: number;
+  hoursReceived: number;
 };

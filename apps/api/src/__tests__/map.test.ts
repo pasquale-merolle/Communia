@@ -10,21 +10,15 @@ import {
   rowToThread,
 } from '../map';
 
+const communityId = 'ca-bortolani';
+
 describe('map', () => {
   it('converte le righe', () => {
     expect(
       rowToPerson({
         id: '1',
         name: 'A',
-        place: 'B',
-        lat: 1,
-        lng: 2,
         about: 'c',
-        reputation: 0,
-        feedbackCount: 0,
-        hoursGiven: 0,
-        hoursReceived: 0,
-        joined: 'j',
         photo: '',
         introSeen: false,
         memberKind: 'associazione',
@@ -34,15 +28,7 @@ describe('map', () => {
       rowToPerson({
         id: '1',
         name: 'A',
-        place: 'B',
-        lat: 1,
-        lng: 2,
         about: 'c',
-        reputation: 0,
-        feedbackCount: 0,
-        hoursGiven: 0,
-        hoursReceived: 0,
-        joined: 'j',
         photo: '',
         introSeen: false,
         memberKind: 'sconosciuto',
@@ -51,6 +37,7 @@ describe('map', () => {
     expect(
       rowToNotice({
         id: 'n',
+        communityId,
         authorId: '1',
         intent: 'offro',
         kind: 'dono',
@@ -62,20 +49,23 @@ describe('map', () => {
       }).title,
     ).toBe('t');
     expect(
-      rowToThread({ id: 't', participantIds: ['a', 'b'], noticeId: null }).participantIds,
+      rowToThread({ id: 't', communityId, participantIds: ['a', 'b'], noticeId: null }).participantIds,
     ).toEqual(['a', 'b']);
-    expect(rowToThread({ id: 't', participantIds: [], noticeId: null }).participantIds).toEqual(['', '']);
-    expect(rowToThread({ id: 't', participantIds: ['solo'], noticeId: 'n' }).participantIds).toEqual([
-      'solo',
+    expect(rowToThread({ id: 't', communityId, participantIds: [], noticeId: null }).participantIds).toEqual([
+      '',
       '',
     ]);
+    expect(
+      rowToThread({ id: 't', communityId, participantIds: ['solo'], noticeId: 'n' }).participantIds,
+    ).toEqual(['solo', '']);
     expect(rowToMessage({ id: 'm', threadId: 't', authorId: 'a', body: 'x', at: 'a' }).body).toBe('x');
     expect(
-      rowToEvent({ id: 'e', title: 't', at: 'a', place: 'p', body: 'b', hostId: 'h' }).hostId,
+      rowToEvent({ id: 'e', communityId, title: 't', at: 'a', place: 'p', body: 'b', hostId: 'h' }).hostId,
     ).toBe('h');
     expect(
       rowToExchange({
         id: 'x',
+        communityId,
         at: 'a',
         kind: 'dono',
         summary: 's',
@@ -91,6 +81,7 @@ describe('map', () => {
     expect(
       rowToExchange({
         id: 'x',
+        communityId,
         at: 'a',
         kind: 'dono',
         summary: 's',
@@ -104,7 +95,17 @@ describe('map', () => {
       }).participantIds,
     ).toEqual(['', '']);
     expect(
-      rowToAlert({ id: 'a', userId: 'u', at: 't', read: false, body: 'b', href: '/' }).href,
+      rowToAlert({
+        id: 'a',
+        userId: 'u',
+        at: 't',
+        read: false,
+        body: 'b',
+        href: '/',
+        kind: 'operational',
+        communityId,
+        inviteId: null,
+      }).href,
     ).toBe('/');
   });
 });

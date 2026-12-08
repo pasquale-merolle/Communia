@@ -28,6 +28,9 @@ Il file Figma è l’unica fonte visiva. Le spec di questa cartella sono la lett
 8. **Cerchio** — [`2026-12-08-cerchio-design.md`](2026-12-08-cerchio-design.md)  
    Proposta e conferma scambio, annunci aperti/chiusi, bacheca e reputazione senza «zero su cinque».
 
+9. **Comunità** — [`2026-12-08-comunita-design.md`](2026-12-08-comunita-design.md)  
+   Più comunità, persona unica, ruolo per appartenenza, invito legato, secondo invito da avvisi, switch nel menu, creazione per referente.
+
 File Figma: [Communia — sistema visivo (Copy)](https://www.figma.com/design/MAiPWb7RDOpLfy7fiCC0ui/Communia-%E2%80%94-sistema-visivo--Copy-) (`fileKey` `MAiPWb7RDOpLfy7fiCC0ui`, pagina `Schermate` `0:1`). Non usare `xTQ2z037njprYxEGbSCOrU`.
 
 Non è una schermata: **architettura degli agenti** — [`2026-12-03-agent-architecture-design.md`](2026-12-03-agent-architecture-design.md).

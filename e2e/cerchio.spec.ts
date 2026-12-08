@@ -21,9 +21,11 @@ test.describe('cerchio', () => {
         if (!raw) throw new Error('manca la board');
         const board = JSON.parse(raw) as {
           sessionUserId: string | null;
+          activeCommunityId: string | null;
           people: { id: string; introSeen: boolean }[];
         };
         board.sessionUserId = uid;
+        board.activeCommunityId = 'ca-bortolani';
         const person = board.people.find((item) => item.id === uid);
         if (!person) throw new Error(`manca ${uid}`);
         person.introSeen = seen;

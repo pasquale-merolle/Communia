@@ -4,7 +4,7 @@ Data: 8 dicembre 2026
 Stato: **accettata** dall’orchestratore (solo testo; Figma escluso dalla persona per questo taglio).  
 Non sostituisce il sistema visivo, la navigazione né l’atomic. Pezzi: [`2026-12-05-atomic-design.md`](2026-12-05-atomic-design.md). Riga Scambi conclusi: [`2026-12-04-navigazione-menu-design.md`](2026-12-04-navigazione-menu-design.md). Indice: [`README.md`](README.md). Board: [`docs/board/us-cerchio.md`](../../board/us-cerchio.md).
 
-Nessun aggiornamento al file Figma in questo taglio. Il backend aggiorna [`docs/api/v1.md`](../../api/v1.md); qui si descrive il comportamento che le schermate mostrano.
+Il backend aggiorna [`docs/api/v1.md`](../../api/v1.md); qui si descrive il comportamento che le schermate mostrano.
 
 ## Intent
 
@@ -230,5 +230,28 @@ Errori già in uso da **non** cambiare: «Scegli l’altra persona.» «Scrivi c
 
 - Route, tab, colori o tipi di post nuovi.
 - Gratitudine come post, temperatura, TimeCoin, iscrizione aperta.
-- Aggiornamento Figma in questo US.
 - Assegnazioni a frontend/backend in questa spec.
+
+## Figma — allineamento telai (8 dicembre 2026)
+
+**Account** (`whoami`, 8 dicembre 2026): Pasquale Merolle · `pasquale.merolle@fifthbeat.com` · piano **Pasquale Merolle's team** (Starter, admin). File `MAiPWb7RDOpLfy7fiCC0ui`, pagina `Schermate` `0:1`.
+
+**Stato:** la quota tool MCP Figma (Starter) si è esaurita dopo `create_session`; `use_figma` e `get_metadata` non hanno girato. **Nessun nodo modificato** in questa sessione. Task design `us-cerchio` resta **In Progress** fino al riallineamento.
+
+**Telai da aggiornare** (nomi nel file, sezioni `Pagine · 02 Bacheca` `2014:1967`, `Pagine · 06 Profilo` `2014:1979`, `Pagine · 09 Scambi` `2014:1985`; coppie mobile 390×844 e desktop 1280×800 salvo dove indicato):
+
+| Rotta | Telaio (nome file) | nodeId noto | Aggiornato |
+| --- | --- | --- | --- |
+| `/bacheca` | Bacheca / mobile · desktop | mobile scroll 0 `1:127`, scroll basso `29:2322`; desktop id da risolvere in file | no |
+| `/bacheca` (vuoto: solo chiusi) | Bacheca vuota / mobile · desktop | id da risolvere | no |
+| `/bacheca` (sezione chiusi) | stesso telaio bacheca con feed + «Cerchi chiusi» | — | no |
+| `/annuncio/[id]` | Dettaglio annuncio / mobile · desktop | id da risolvere | no |
+| `/nuovo` | Nuovo annuncio / mobile · desktop | id da risolvere | no |
+| `/concludi` | Concludi scambio / mobile · desktop | id da risolvere | no |
+| `/scambio-concluso` | Scambi conclusi / mobile · desktop | id da risolvere | no |
+| `/profilo` | Profilo / mobile · desktop | `3:1360`, `3:1301` | no |
+| `/chat/[id]` | Thread (solo link chiusura in chat, se presente) | id da risolvere | no |
+
+**Nodi aggiornati in sessione:** *(nessuno)*.
+
+**Copy da applicare al rientro:** testi e stati nelle sezioni schermate sopra; in chat solo «Chiudi il cerchio» / «Proponi uno scambio» come da regola thread in «Non cambia».

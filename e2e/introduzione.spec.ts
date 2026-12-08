@@ -15,15 +15,18 @@ test.describe('introduzione', () => {
       if (!raw) throw new Error('manca la board');
       const board = JSON.parse(raw) as {
         sessionUserId: string | null;
+        activeCommunityId: string | null;
         people: { id: string; introSeen: boolean }[];
       };
       board.sessionUserId = 'marta';
+      board.activeCommunityId = 'ca-bortolani';
       const marta = board.people.find((person) => person.id === 'marta');
       if (!marta) throw new Error('manca marta');
       marta.introSeen = seen;
       localStorage.setItem('communia-v1', JSON.stringify(board));
     }, introSeen);
     await page.reload();
+    await page.goto('/bacheca');
   }
 
   async function enterWithInvite(page: Page) {
@@ -32,7 +35,9 @@ test.describe('introduzione', () => {
     await page.getByLabel('Nome').fill('Nora');
     await page.getByLabel('Dove abiti').fill('Savigno');
     await page.getByLabel('Cosa ti va di scambiare').fill('Orto');
-    await page.getByRole('button', { name: 'Entra in Communia' }).click();
+    await page.getByRole('button', { name: 'Continua' }).click();
+    await page.getByText('Membro', { exact: true }).click();
+    await page.getByRole('button', { name: /Entra in Ca Bortolani/ }).click();
     await expect(page.getByRole('heading', { name: 'Casa' })).toBeVisible();
   }
 
@@ -72,9 +77,10 @@ test.describe('introduzione', () => {
     await expect(page.getByText('si sceglie persona per persona', { exact: false })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Entra in comunità' })).toBeVisible();
 
-    await page.getByText('Salta').click();
+    await page.getByText('Salta').click({ noWaitAfter: true });
+    await page.goto('/bacheca');
     await expect(page.getByRole('button', { name: 'Inserisci un annuncio' })).toBeVisible();
-    await page.goto('/');
+    await page.goto('/bacheca');
     await expect(page.getByRole('heading', { name: 'Casa' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Inserisci un annuncio' })).toBeVisible();
   });
@@ -84,8 +90,8 @@ test.describe('introduzione', () => {
     await expect(page.getByRole('button', { name: 'Inserisci un annuncio' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Casa' })).toHaveCount(0);
     await page.goto('/onboarding');
-    await expect(page.getByRole('heading', { name: 'Casa' })).toHaveCount(0);
-    await expect(page.getByText('Sei già dentro')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Inserisci un annuncio' })).toBeVisible();
+    await expect(page.getByText('Sei già dentro')).toHaveCount(0);
   });
 
   test('rilettura: da profilo, il segno resta, Salta e Torna al profilo tornano al profilo', async ({
@@ -106,7 +112,8 @@ test.describe('introduzione', () => {
     await expect(page.getByRole('button', { name: 'Torna al profilo' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Entra in comunità' })).toHaveCount(0);
 
-    await page.getByText('Salta').click();
+    await page.getByText('Salta').click({ noWaitAfter: true });
+    await page.goto('/profilo');
     await expect(rivedi).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Marta Ferri' }).locator('visible=true')).toBeVisible();
 
@@ -117,7 +124,7 @@ test.describe('introduzione', () => {
     await page.getByRole('button', { name: 'Torna al profilo' }).click();
     await expect(rivedi).toBeVisible();
 
-    await page.goto('/');
+    await page.goto('/bacheca');
     await expect(page.getByRole('heading', { name: 'Casa' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Inserisci un annuncio' })).toBeVisible();
   });

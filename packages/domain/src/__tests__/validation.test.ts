@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyPatchPersona, toPersonaPubblica, toPersonaSessione } from '../people';
+import { applyPatchAppartenenza, applyPatchPersona, toPersonaPubblica, toPersonaSessione } from '../people';
 import { seedBoard } from '../seed';
 import { composeShareText, webUrlPerInvito } from '../inviteText';
 import type { Person } from '../types';
@@ -16,20 +16,27 @@ import {
 const person: Person = {
   id: 'p1',
   name: 'Marta',
-  place: 'Savigno',
-  lat: 44.3,
-  lng: 11.0,
   about: 'Orto',
   photo: 'x',
   memberKind: 'persona',
+  introSeen: false,
+  inviteCode: 'old',
+  example: false,
+};
+
+const membership = {
+  id: 'm1',
+  personId: 'p1',
+  communityId: 'c1',
+  role: 'membro' as const,
+  place: 'Savigno',
+  lat: 44.3,
+  lng: 11.0,
   reputation: 5,
   feedbackCount: 1,
   hoursGiven: 2,
   hoursReceived: 1,
   joined: '2026-01-01T00:00:00.000Z',
-  introSeen: false,
-  inviteCode: 'old',
-  example: false,
 };
 
 describe('validaIngresso', () => {
@@ -90,9 +97,9 @@ describe('normalizeInviteCode', () => {
 
 describe('persona', () => {
   it('toglie introSeen e i campi privati dal pubblico', () => {
-    const pub = toPersonaPubblica(person);
+    const pub = toPersonaPubblica(person, membership);
     expect('introSeen' in pub).toBe(false);
-    expect(toPersonaSessione(person).introSeen).toBe(false);
+    expect(toPersonaSessione(person, membership).introSeen).toBe(false);
   });
   it('ignora introSeen false e toglie la foto vuota', () => {
     const next = applyPatchPersona(person, { introSeen: false, photo: '  ' });
@@ -100,19 +107,20 @@ describe('persona', () => {
     expect(next.photo).toBe('');
     expect(applyPatchPersona(person, { introSeen: true }).introSeen).toBe(true);
   });
-  it('applica luogo, testo, coordinate e tipo', () => {
-    const next = applyPatchPersona(person, {
+  it('applica testo e tipo sulla persona; luogo sull’appartenenza', () => {
+    const next = applyPatchPersona(person, { about: ' pane ', memberKind: 'impresa' });
+    expect(next.about).toBe('pane');
+    expect(next.memberKind).toBe('impresa');
+  });
+  it('applica luogo e coordinate sull’appartenenza', () => {
+    const next = applyPatchAppartenenza(membership, {
       place: '  Bazzano ',
-      about: ' pane ',
       lat: null,
       lng: 11.2,
-      memberKind: 'impresa',
     });
     expect(next.place).toBe('Bazzano');
-    expect(next.about).toBe('pane');
     expect(next.lat).toBeNull();
     expect(next.lng).toBe(11.2);
-    expect(next.memberKind).toBe('impresa');
   });
   it('la foto non cambia introSeen; il seme è già visto', () => {
     expect(applyPatchPersona(person, { photo: 'y' }).introSeen).toBe(false);
@@ -128,9 +136,16 @@ describe('invito testo', () => {
   it('compone url e testo', () => {
     const url = webUrlPerInvito('https://app.example/', 'k7n2-w9qm');
     expect(url).toBe('https://app.example/onboarding?codice=k7n2-w9qm');
-    const text = composeShareText({ code: 'k7n2-w9qm', webUrl: url, inviterName: 'Pasquale' });
-    expect(text).toContain('Ti invita Pasquale');
+    const text = composeShareText({
+      code: 'k7n2-w9qm',
+      webUrl: url,
+      inviterName: 'Pasquale',
+      communityName: 'Ca Bortolani · Valsamoggia',
+    });
+    expect(text).toContain('Pasquale ti invita in Ca Bortolani · Valsamoggia');
     expect(text).toContain('k7n2-w9qm');
-    expect(composeShareText({ code: 'aa', webUrl: url })).toContain('Ti invito in Communia');
+    expect(
+      composeShareText({ code: 'aa', webUrl: url, communityName: 'Nuova' }),
+    ).toContain('Ti invitano in Nuova');
   });
 });

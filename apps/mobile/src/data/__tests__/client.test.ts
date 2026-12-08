@@ -22,13 +22,93 @@ describe('client HTTP', () => {
         if (String(url).endsWith('/v1/health')) {
           return new Response(JSON.stringify({ ok: true }), { status: 200 });
         }
-        if (String(url).includes('/v1/invites/')) {
-          return new Response(JSON.stringify({ valid: true, inviterName: 'Pa' }), { status: 200 });
+        if (String(url).includes('/v1/invites/') && !String(url).endsWith('/v1/invites')) {
+          return new Response(
+            JSON.stringify({
+              valid: true,
+              communityId: 'ca-bortolani',
+              communityName: 'Ca Bortolani · Valsamoggia',
+              inviterName: 'Pa',
+            }),
+            { status: 200 },
+          );
+        }
+        if (String(url).endsWith('/v1/invites') && init?.method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              code: 'k7n2-w9qm',
+              inviterName: 'Pa',
+              webUrl: 'https://app.example/onboarding?codice=k7n2-w9qm',
+              shareText: 'Pa ti invita in Ca Bortolani · Valsamoggia, su Communia.',
+            }),
+            { status: 201 },
+          );
         }
         if (String(url).endsWith('/v1/session') && init?.method === 'POST') {
-          return new Response(JSON.stringify({ token: 'n', me: { id: '1', name: 'A', introSeen: false } }), {
-            status: 201,
-          });
+          const body = init.body ? JSON.parse(String(init.body)) : {};
+          if (body.name === undefined || body.name === '') {
+            return new Response(JSON.stringify({ ok: true, alertCreated: true }), { status: 201 });
+          }
+          return new Response(
+            JSON.stringify({
+              token: 'n',
+              me: { id: '1', name: 'A', introSeen: false, place: '', about: '' },
+              memberships: [],
+              activeCommunityId: 'ca-bortolani',
+              roleRequired: true,
+            }),
+            { status: 201 },
+          );
+        }
+        if (String(url).endsWith('/v1/memberships/role') && init?.method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              me: { id: '1', name: 'A', introSeen: false },
+              memberships: [{ communityId: 'ca-bortolani', communityName: 'Ca Bortolani · Valsamoggia', role: 'membro' }],
+              activeCommunityId: 'ca-bortolani',
+              roleRequired: false,
+            }),
+            { status: 200 },
+          );
+        }
+        if (String(url).endsWith('/v1/session/active-community') && init?.method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              me: { id: '1' },
+              memberships: [],
+              activeCommunityId: 'altra',
+              roleRequired: false,
+            }),
+            { status: 200 },
+          );
+        }
+        if (String(url).endsWith('/v1/communities') && init?.method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              community: { id: 'nuova', name: 'Nuova' },
+              session: {
+                me: { id: '1' },
+                memberships: [{ communityId: 'nuova', communityName: 'Nuova', role: 'referente' }],
+                activeCommunityId: 'nuova',
+                roleRequired: false,
+              },
+            }),
+            { status: 201 },
+          );
+        }
+        if (String(url).includes('/accept-invite') && init?.method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              me: { id: '1' },
+              memberships: [{ communityId: 'altra', communityName: 'Altra', role: null }],
+              activeCommunityId: 'altra',
+              roleRequired: true,
+            }),
+            { status: 200 },
+          );
+        }
+        if (String(url).includes('/v1/alerts/') && String(url).endsWith('/read') && init?.method === 'POST') {
+          return new Response(null, { status: 204 });
         }
         if (String(url).endsWith('/v1/session') && init?.method === 'DELETE') {
           return new Response(null, { status: 204 });
@@ -113,7 +193,11 @@ describe('client HTTP', () => {
 
   it('chiama le rotte del taglio', async () => {
     await expect(api.health()).resolves.toEqual({ ok: true });
-    await expect(api.previewInvite('ab')).resolves.toEqual({ valid: true, inviterName: 'Pa' });
+    await expect(api.previewInvite('ab')).resolves.toMatchObject({
+      valid: true,
+      communityName: 'Ca Bortolani · Valsamoggia',
+      inviterName: 'Pa',
+    });
     await expect(
       api.createSession({ inviteCode: 'ab', name: 'A', place: 'B', about: 'cc', lat: null, lng: null }),
     ).resolves.toMatchObject({ token: 'n' });
@@ -142,6 +226,20 @@ describe('client HTTP', () => {
     ).resolves.toMatchObject({ status: 'attesa' });
     await expect(api.confirmExchange('scambio-1')).resolves.toMatchObject({ status: 'confermato' });
     await expect(api.withdrawExchange('scambio-1')).resolves.toBeUndefined();
+    await expect(api.setMembershipRole('ca-bortolani', 'membro')).resolves.toMatchObject({ roleRequired: false });
+    await expect(api.setActiveCommunity('altra')).resolves.toMatchObject({ activeCommunityId: 'altra' });
+    await expect(api.createCommunity('Nuova comunità')).resolves.toMatchObject({
+      community: { name: 'Nuova' },
+    });
+    await expect(api.acceptInviteAlert('avviso-1')).resolves.toMatchObject({ roleRequired: true });
+    await expect(api.markAlertRead('avviso-1')).resolves.toBeUndefined();
+    await expect(api.issueInvite()).resolves.toMatchObject({ code: 'k7n2-w9qm' });
+    await expect(
+      api.createSession(
+        { inviteCode: 'ab', name: '', place: '', about: '', lat: null, lng: null },
+        true,
+      ),
+    ).resolves.toMatchObject({ alertCreated: true });
   });
 
   it('parse di errore non JSON', async () => {

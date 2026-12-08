@@ -57,7 +57,7 @@ describe('API v1 taglio', () => {
     const body = await json(ok);
     expect(body.code).toMatch(/^[a-z0-9]{4}-[a-z0-9]{4}$/);
     expect(String(body.webUrl)).toContain('/onboarding?codice=');
-    expect(String(body.shareText)).toContain('Ti invito in Communia');
+    expect(String(body.shareText)).toContain('Ca Bortolani · Valsamoggia');
   });
 
   it('anteprima e ingresso, poi bacheca e profilo', async () => {
@@ -73,7 +73,13 @@ describe('API v1 taglio', () => {
 
     const preview = await app.request(`/v1/invites/${code.toUpperCase()}`);
     expect(preview.status).toBe(200);
-    expect(await json(preview)).toEqual({ valid: true });
+    const previewBody = (await json(preview)) as {
+      valid: boolean;
+      communityId: string;
+      communityName: string;
+    };
+    expect(previewBody.valid).toBe(true);
+    expect(previewBody.communityName).toBe('Ca Bortolani · Valsamoggia');
 
     const short = await app.request('/v1/session', {
       method: 'POST',
@@ -97,12 +103,15 @@ describe('API v1 taglio', () => {
     expect(created.status).toBe(201);
     const session = (await json(created)) as {
       token: string;
+      activeCommunityId: string;
+      roleRequired: boolean;
       me: { name: string; introSeen: boolean; photo: string; memberKind: string };
     };
     expect(session.me.name).toBe('Pasquale');
     expect(session.me.introSeen).toBe(false);
     expect(session.me.photo).toBe('');
     expect(session.me.memberKind).toBe('persona');
+    expect(session.roleRequired).toBe(true);
     expect(hashToken(session.token).length).toBe(64);
 
     const reuse = await app.request('/v1/session', {
@@ -110,19 +119,28 @@ describe('API v1 taglio', () => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         inviteCode: code,
-        name: 'Altra',
+        name: 'Pasquale',
         place: 'Bazzano',
         about: 'Miele',
         lat: null,
         lng: null,
       }),
     });
-    expect(reuse.status).toBe(422);
+    expect(reuse.status).toBe(201);
 
-    const headers = { authorization: `Bearer ${session.token}` };
+    const headers = { authorization: `Bearer ${session.token}`, 'content-type': 'application/json' };
     const me = await app.request('/v1/session', { headers });
     expect(me.status).toBe(200);
     expect(((await json(me)) as { me: { introSeen: boolean } }).me.introSeen).toBe(false);
+
+    const blocked = await app.request('/v1/board', { headers });
+    expect(blocked.status).toBe(403);
+
+    await app.request('/v1/memberships/role', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ communityId: session.activeCommunityId, role: 'membro' }),
+    });
 
     const board = await app.request('/v1/board', { headers });
     const snapshot = (await json(board)) as { people: unknown[]; encyclopedia: unknown[]; alerts: unknown[] };

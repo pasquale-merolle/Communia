@@ -82,18 +82,35 @@ describe('rami di errore e limite', () => {
     expect(last).toBe(429);
   });
 
+  it('anteprima rifiuta invito già consumato', async () => {
+    const { app, db } = await setup();
+    await db.insert(schema.communities).values({ id: 'c1', name: 'Test' });
+    await db.insert(schema.invites).values({
+      id: 'inv-used',
+      code: 'usato-cod',
+      communityId: 'c1',
+      usedAt: '2026-01-02T00:00:00.000Z',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    });
+    const res = await app.request('/v1/invites/usato-cod');
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { error: { message: string } }).error.message).toContain(
+      'non può essere usato di nuovo',
+    );
+  });
+
   it('anteprima con chi invita, con id assente e oltre il limite', async () => {
     const { app, db } = await setup();
+    await db.insert(schema.communities).values({ id: 'c1', name: 'Test' });
     await db.insert(schema.people).values({
       id: 'persona-ada',
       name: 'Ada',
-      place: 'Savigno',
       about: 'Orto',
-      joined: '2026-01-01T00:00:00.000Z',
     });
     await db.insert(schema.invites).values({
       id: 'inv-1',
       code: 'ada1-code',
+      communityId: 'c1',
       inviterId: 'persona-ada',
       usedAt: null,
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -101,6 +118,7 @@ describe('rami di errore e limite', () => {
     await db.insert(schema.invites).values({
       id: 'inv-2',
       code: 'vuoto-code',
+      communityId: 'c1',
       inviterId: 'manca',
       usedAt: null,
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -110,12 +128,21 @@ describe('rami di errore e limite', () => {
       headers: { 'x-forwarded-for': '203.0.113.20' },
     });
     expect(named.status).toBe(200);
-    expect(await named.json()).toEqual({ valid: true, inviterName: 'Ada' });
+    expect(await named.json()).toEqual({
+      valid: true,
+      communityId: 'c1',
+      communityName: 'Test',
+      inviterName: 'Ada',
+    });
 
     const missing = await app.request('/v1/invites/vuoto-code', {
       headers: { 'x-forwarded-for': '203.0.113.20' },
     });
-    expect(await missing.json()).toEqual({ valid: true });
+    expect(await missing.json()).toEqual({
+      valid: true,
+      communityId: 'c1',
+      communityName: 'Test',
+    });
 
     let last = 0;
     for (let i = 0; i < 31; i += 1) {
@@ -165,9 +192,21 @@ describe('rami di errore e limite', () => {
       }),
     });
     expect(created.status).toBe(201);
-    const session = (await created.json()) as { token: string; me: { id: string; lat: number | null } };
+    const session = (await created.json()) as {
+      token: string;
+      activeCommunityId: string;
+      me: { id: string; lat: number | null };
+    };
     expect(session.me.lat).toBeNull();
-    const headers = { authorization: `Bearer ${session.token}` };
+    const headers = {
+      authorization: `Bearer ${session.token}`,
+      'content-type': 'application/json',
+    };
+    await app.request('/v1/memberships/role', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ communityId: session.activeCommunityId, role: 'membro' }),
+    });
 
     const notBearer = await app.request('/v1/board', { headers: { authorization: 'Token x' } });
     expect(notBearer.status).toBe(401);
@@ -212,8 +251,13 @@ describe('rami di errore e limite', () => {
     expect(clearLng.status).toBe(422);
 
     await db.insert(schema.threads).values([
-      { id: 'th-1', participantIds: [session.me.id, 'altro'], noticeId: null },
-      { id: 'th-2', participantIds: ['x', 'y'], noticeId: 'n' },
+      {
+        id: 'th-1',
+        communityId: session.activeCommunityId,
+        participantIds: [session.me.id, 'altro'],
+        noticeId: null,
+      },
+      { id: 'th-2', communityId: session.activeCommunityId, participantIds: ['x', 'y'], noticeId: 'n' },
     ]);
     await db.insert(schema.messages).values([
       { id: 'msg-1', threadId: 'th-1', authorId: session.me.id, body: 'ciao', at: 't' },
@@ -221,6 +265,7 @@ describe('rami di errore e limite', () => {
     ]);
     await db.insert(schema.notices).values({
       id: 'n1',
+      communityId: session.activeCommunityId,
       authorId: session.me.id,
       intent: 'offro',
       kind: 'dono',
