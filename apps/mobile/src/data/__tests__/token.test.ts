@@ -22,4 +22,9 @@ describe('token web', () => {
     await clearToken();
     expect(await readToken()).toBeNull();
   });
+
+  it('senza localStorage non ha token', async () => {
+    vi.stubGlobal('localStorage', undefined);
+    expect(await readToken()).toBeNull();
+  });
 });

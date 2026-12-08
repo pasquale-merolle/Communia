@@ -8,6 +8,7 @@ import {
   messaggi,
   normalizeInviteCode,
   validaIngresso,
+  validaMemberKind,
   validaProfilo,
   validaPunto,
 } from '../validation';
@@ -62,9 +63,22 @@ describe('validaProfilo', () => {
 describe('validaPunto', () => {
   it('accetta entrambi null o entrambi numeri', () => {
     expect(validaPunto(null, null).ok).toBe(true);
+    expect(validaPunto(undefined, undefined).ok).toBe(true);
     expect(validaPunto(44, 11).ok).toBe(true);
     expect(validaPunto(44, null).ok).toBe(false);
+    expect(validaPunto(null, 11).ok).toBe(false);
     expect(validaPunto(100, 0).ok).toBe(false);
+    expect(validaPunto(0, 181).ok).toBe(false);
+    expect(validaPunto(Number.NaN, 0).ok).toBe(false);
+    expect(validaPunto(0, Number.NaN).ok).toBe(false);
+  });
+});
+
+describe('validaMemberKind', () => {
+  it('accetta il vuoto e i quattro tipi, rifiuta il resto', () => {
+    expect(validaMemberKind(undefined)).toEqual({ ok: true });
+    expect(validaMemberKind('gruppo')).toEqual({ ok: true });
+    expect(validaMemberKind('bot')).toEqual({ ok: false, reason: messaggi.paese });
   });
 });
 
@@ -85,6 +99,20 @@ describe('persona', () => {
     expect(next.introSeen).toBe(false);
     expect(next.photo).toBe('');
     expect(applyPatchPersona(person, { introSeen: true }).introSeen).toBe(true);
+  });
+  it('applica luogo, testo, coordinate e tipo', () => {
+    const next = applyPatchPersona(person, {
+      place: '  Bazzano ',
+      about: ' pane ',
+      lat: null,
+      lng: 11.2,
+      memberKind: 'impresa',
+    });
+    expect(next.place).toBe('Bazzano');
+    expect(next.about).toBe('pane');
+    expect(next.lat).toBeNull();
+    expect(next.lng).toBe(11.2);
+    expect(next.memberKind).toBe('impresa');
   });
   it('la foto non cambia introSeen; il seme è già visto', () => {
     expect(applyPatchPersona(person, { photo: 'y' }).introSeen).toBe(false);

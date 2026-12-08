@@ -22,4 +22,17 @@ describe('localBoard', () => {
     });
     expect(loadLocal().people).toEqual([]);
   });
+
+  it('senza storage resta il seme', () => {
+    vi.stubGlobal('localStorage', undefined);
+    expect(loadLocal().people.length).toBeGreaterThan(0);
+    expect(() => remember(seedBoard())).not.toThrow();
+  });
+
+  it('rifiuta json che non è una bacheca', () => {
+    for (const raw of ['null', '"x"', JSON.stringify({ people: [] }), JSON.stringify({ people: [], notices: [] })]) {
+      vi.stubGlobal('localStorage', { getItem: () => raw, setItem: vi.fn() });
+      expect(loadLocal().encyclopedia.length).toBeGreaterThan(0);
+    }
+  });
 });

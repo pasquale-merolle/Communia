@@ -2,11 +2,11 @@
 
 Generato dagli agenti. **Non modificare questo file a mano.** I task si aggiornano nei file `us-*.md`. Contratto: [`2026-12-06-work-tracking.md`](../superpowers/specs/2026-12-06-work-tracking.md).
 
-Aggiornato: 7 dicembre 2026.
+Aggiornato: 8 dicembre 2026.
 
 **✅** = Done. **❌** = Won't Do. Gli altri stati restano senza icona.
 
-Le colonne Ready for Test → Released delle US di prodotto aspettano il QA remoto di `us-infra` (On Hold: account e secret). Il devops di infra è Ready for Test.
+Le colonne Ready for Test → Released delle US di prodotto aspettano il QA remoto di `us-infra` (On Hold: account e secret). Il devops di infra è Ready for Test (Turborepo e hook git in repo; il live aspetta i secret).
 
 ---
 
@@ -52,7 +52,7 @@ Due deploy (EAS + Fly), secret fuori dal repo. Sblocca le colonne di rilascio de
 - ❌ **frontend** — Won't Do — Nessuna schermata.
 - **backend** — In Review — API e schema nel repo. *Criteri:* `apps/api/` e `supabase/schema.sql`; test locali del taglio.
 - **qa** — On Hold — Prove locali ok; remoto attende account. *Criteri:* health API, client parla con API, file `*-qa.md`.
-- **devops** — Ready for Test — `docs/deploy.md` e workflow. *Criteri:* istruzioni secret; live lo chiude il QA.
+- **devops** — Ready for Test — Publish in repo; monorepo con Turborepo e hook git. *Criteri:* workflow e secret come prima; `pnpm test` / `pnpm build` via turbo; pre-commit blocca se i test falliscono; pre-push blocca se la build fallisce. Il live lo chiude il QA.
 
 ### ✅ Chrome — Done
 

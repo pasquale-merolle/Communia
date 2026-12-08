@@ -60,14 +60,19 @@ Output: prove locali in [`2026-12-06-us-infra-qa.md`](../superpowers/specs/2026-
 
 ### devops — Ready for Test
 
-Descrizione: documentare e mettere in repo il flusso di publish.
+Descrizione: flusso di publish in repo, e il monorepo guidato da Turborepo con i gate git locali.
 
 Criteri:
 
 - `docs/deploy.md` e workflow GitHub.
 - Istruzioni secret; deploy live verificato dal QA, non da questo task da solo.
+- `turbo.json`: test, lint, typecheck e build passano da Turborepo. `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` restano i comandi alla radice. `dev:api` e `dev:mobile` restano quelli del README.
+- Pre-commit: `pnpm test` (unit e integration, non `test:e2e`). Exit diverso da zero blocca il commit.
+- Pre-push: `pnpm build`. Exit diverso da zero blocca il push. Build = `tsc --noEmit` nei tre package (niente emit: l’API parte con tsx, il client si pubblica con EAS).
+- `pnpm test` e `pnpm build` verdi in locale dopo il cambiamento.
+- ADR della scelta in `docs/adr/`.
 
-Output: [`docs/deploy.md`](../deploy.md), `.github/workflows/`.
+Output: [`docs/deploy.md`](../deploy.md), `.github/workflows/`, `turbo.json`, hook git, ADR.
 
 ## Log
 
@@ -83,3 +88,7 @@ Output: [`docs/deploy.md`](../deploy.md), `.github/workflows/`.
 | 2026-12-06 | devops | In Progress | Ready for Test | Un solo `Dockerfile.api` (rimosso `apps/api/Dockerfile`); `docker build -f Dockerfile.api .` ok. `docs/deploy.md` checklist: Supabase schema → Fly app+secrets → EAS → GitHub. Live (Fly/EAS) attende account/secret della persona; QA remoto On Hold. |
 | 2026-12-06 | qa | In Progress | On Hold | Test/lint/typecheck locali passati. Remoto non eseguito: account e secret della persona. Esito `2026-12-06-us-infra-qa.md`. |
 | 2026-12-06 | orchestratore | — | On Hold | US On Hold: qa On Hold. Devops Ready for Test. README rigenerato. Ripresa: account poi qa Ready for Dev. |
+| 2026-12-08 | orchestratore | Ready for Test | Ready for Dev | Nuovo incremento sullo stesso task: Turborepo, pre-commit (`pnpm test`), pre-push (`pnpm build`). US resta On Hold (qa). |
+| 2026-12-08 | devops | Ready for Dev | In Progress | Turborepo sul workspace pnpm, hook Husky pre-commit/pre-push. |
+| 2026-12-08 | devops | In Progress | Ready for Test | `pnpm test`, `lint`, `typecheck`, `build` verdi in locale via Turborepo. Pre-commit `pnpm test`, pre-push `pnpm build`. Live Fly/EAS fuori: QA On Hold per i secret. |
+| 2026-12-08 | orchestratore | — | On Hold | README rigenerato. Nessun dipendente da sbloccare: qa resta On Hold (secret). |

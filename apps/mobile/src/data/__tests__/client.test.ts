@@ -12,7 +12,7 @@ vi.mock('../token', () => ({
 }));
 
 import { api, ApiError } from '../client';
-import { clearToken } from '../token';
+import { clearToken, readToken } from '../token';
 
 describe('client HTTP', () => {
   beforeEach(() => {
@@ -106,6 +106,23 @@ describe('client HTTP', () => {
       }),
     );
     await expect(api.health()).rejects.toMatchObject({ code: 'unavailable' });
+  });
+
+  it('errore JSON dal server', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ error: { code: 'invalid', message: 'no' } }), { status: 422 }),
+      ),
+    );
+    await expect(api.previewInvite('z')).rejects.toMatchObject({ status: 422, code: 'invalid', message: 'no' });
+  });
+
+  it('senza token non manda Authorization', async () => {
+    vi.mocked(readToken).mockResolvedValueOnce(null);
+    await api.health();
+    const init = vi.mocked(fetch).mock.calls[0]?.[1];
+    expect((init?.headers as Headers).has('Authorization')).toBe(false);
   });
 
   it('401 cancella il token', async () => {

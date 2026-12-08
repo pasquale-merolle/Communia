@@ -4,18 +4,25 @@
   "scripts": {
     "dev:mobile": "pnpm --filter @communia/mobile web",
     "dev:api": "pnpm --filter @communia/api dev",
-    "test": "pnpm --filter @communia/domain test && pnpm --filter @communia/api test && pnpm --filter @communia/mobile test",
+    "build": "turbo run build",
+    "test": "turbo run test",
     "test:e2e": "playwright test",
-    "lint": "pnpm --filter @communia/mobile lint",
-    "typecheck": "pnpm --filter @communia/domain typecheck && pnpm --filter @communia/api typecheck && pnpm --filter @communia/mobile typecheck"
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "prepare": "husky"
   },
   "devDependencies": {
-    "@playwright/test": "^1.57.0"
+    "@playwright/test": "^1.57.0",
+    "husky": "^9.1.7",
+    "turbo": "^2.11.14"
   },
   "engines": {
     "node": ">=22"
   },
+  "packageManager": "pnpm@11.0.9",
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

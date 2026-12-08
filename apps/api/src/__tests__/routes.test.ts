@@ -93,6 +93,8 @@ describe('GET /v1/routes', () => {
     expect(missing.status).toBe(422);
     const bad = await app.request('/v1/routes?fromLat=99&fromLng=11&toLat=44&toLng=11', { headers });
     expect(bad.status).toBe(422);
+    const badTo = await app.request('/v1/routes?fromLat=44.3&fromLng=11&toLat=44&toLng=200', { headers });
+    expect(badTo.status).toBe(422);
   });
 
   it('con ORS mock restituisce piedi e auto', async () => {

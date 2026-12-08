@@ -7,7 +7,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json-summary'],
-      thresholds: { lines: 90 },
+      thresholds: { lines: 90, statements: 90, branches: 90, functions: 90 },
       include: ['src/data/client.ts', 'src/data/localBoard.ts', 'src/data/config.ts', 'src/data/token.ts'],
     },
   },

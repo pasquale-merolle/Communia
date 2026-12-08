@@ -23,8 +23,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @communia/domain test
-      - run: pnpm --filter @communia/api test
+      - run: pnpm exec turbo run test --filter=@communia/api...
       - uses: superfly/flyctl-actions/setup-flyctl@master
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       - name: Deploy Fly produzione

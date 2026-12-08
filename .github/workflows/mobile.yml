@@ -23,9 +23,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @communia/mobile test
-      - run: pnpm --filter @communia/mobile lint
-      - run: pnpm --filter @communia/mobile typecheck
+      - run: pnpm exec turbo run test --filter=@communia/mobile
+      - run: pnpm exec turbo run lint --filter=@communia/mobile
+      - run: pnpm exec turbo run typecheck --filter=@communia/mobile
 
   host:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
